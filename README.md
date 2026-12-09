@@ -1,9 +1,17 @@
 # DRIP Pickleball Shopify theme
 
-Branded storefront files updated for DRIP Pickleball. Product catalog migration is intentionally out of scope.
+Storefront theme for DRIP Pickleball, rebranded from the previous Apex theme. Product catalog migration is out of scope for this repo.
 
-Logo assets are in `assets/drip-logo-short.svg` and `assets/drip-logo-full.svg`, with the switchable Liquid renderer in `snippets/drip-logo.liquid`.
+## Structure
+
+Standard Shopify theme layout: `assets/`, `config/`, `layout/`, `locales/`, `sections/`, `snippets/`, `templates/`. Keep everything else (exports, source images, backups) outside the repo, because Shopify syncs this repo directly as a theme.
+
+## Logo
+
+- `assets/drip-logo-full.svg` — full wordmark
+- `assets/drip-logo-short.svg` — short mark
+- `snippets/drip-logo.liquid` — renders either variant
 
 ## Deployment
 
-This repo is connected to Shopify through the GitHub integration. Changes pushed to `main` sync to the connected theme.
+This repo is connected to Shopify through the GitHub integration. Pushes to `main` sync to the connected theme, so check changes before pushing.
