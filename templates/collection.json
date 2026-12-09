@@ -38,7 +38,7 @@
         "cta_label": "Shop now",
         "enable_filtering": false,
         "filter_type": "drawer",
-        "enable_sorting": true,
+        "enable_sorting": false,
         "padding_top": 24,
         "padding_bottom": 96
       }
@@ -51,7 +51,7 @@
         "scrim_opacity": 70,
         "min_height": 352,
         "eyebrow": "",
-        "heading": "PERFORMANCE ENGINERED.",
+        "heading": "Engineered perfection.",
         "body": "Ready for your next game?",
         "cta_label": "",
         "cta_link": ""

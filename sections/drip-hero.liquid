@@ -69,16 +69,26 @@
   endif
 -%}
 
+{%- style -%}
+  {%- if section.settings.heading_color != blank -%}
+    #shopify-section-{{ section.id }} .hero__heading { color: {{ section.settings.heading_color }}; }
+  {%- endif -%}
+  {%- if section.settings.supporting_color != blank -%}
+    #shopify-section-{{ section.id }} .hero__supporting { color: {{ section.settings.supporting_color }}; }
+  {%- endif -%}
+{%- endstyle -%}
+
 <section
   class="hero"
   style="
     --hero-min-h: calc(100svh - 170px);
     --hero-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
-    --hero-text-color: {{ section.settings.hero_text_color }};
     --hero-logo-w-mobile: {{ section.settings.logo_width_mobile }}px;
     --hero-logo-w-desktop: {{ section.settings.logo_width_desktop }}px;
     --hero-focus-x-mobile: {{ section.settings.focus_x_mobile }}%;
     --hero-focus-x-desktop: {{ section.settings.focus_x_desktop }}%;
+    {%- if section.settings.heading_color != blank %} --hero-heading-color: {{ section.settings.heading_color }};{% endif %}
+    {%- if section.settings.supporting_color != blank %} --hero-supporting-color: {{ section.settings.supporting_color }};{% endif %}
   "
 >
   <div class="hero__media">
@@ -160,7 +170,7 @@
       {%- endif -%}
 
       {%- if section.settings.eyebrow != blank -%}
-        <p class="hero__heading">PERFORMANCE ENGINERED<span style="font-size: 0.5em; position: relative; top: -0.7em;">™</span></p>
+        <p class="hero__heading">ENGINEERED PERFECTION<span style="font-size: 0.5em; position: relative; top: -0.7em;">™</span></p>
       {%- endif -%}
 
       {%- if section.settings.supporting_line != blank -%}
@@ -389,7 +399,7 @@
   .hero__heading {
     max-width: 35rem; /* 350px — the banner's mobile measure */
     margin: 0;
-    color: var(--hero-text-color, var(--color-text));
+    color: var(--hero-heading-color, var(--color-text));
     font-family: var(--font-display);
     font-size: var(--text-h3);
     font-weight: var(--weight-display);
@@ -403,7 +413,7 @@
   .hero__supporting {
     max-width: 34ch;
     margin: 0;
-    color: color-mix(in srgb, var(--hero-text-color, var(--color-text)) 80%, var(--ground));
+    color: var(--hero-supporting-color, var(--color-text-muted));
     font-size: var(--text-h4);
     line-height: var(--leading-body);
     font-style: italic;
@@ -603,12 +613,6 @@
       "content": "Content"
     },
     {
-      "type": "color",
-      "id": "hero_text_color",
-      "label": "Hero text color",
-      "default": "#aaaaaa"
-    },
-    {
       "type": "checkbox",
       "id": "show_lockup",
       "label": "Show DRIP lockup",
@@ -619,7 +623,7 @@
       "id": "eyebrow",
       "label": "Eyebrow",
       "info": "Lumo-green italic callout above the heading. Set in uppercase automatically.",
-      "default": "PERFORMANCE ENGINERED."
+      "default": "Engineered perfection."
     },
     {
       "type": "textarea",
@@ -633,6 +637,19 @@
       "id": "supporting_line",
       "label": "Supporting line",
       "default": "Trusted from local courts to championship weekends."
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "info": "Colors the heading and the Engineered Perfection line.",
+      "default": "#bad60b"
+    },
+    {
+      "type": "color",
+      "id": "supporting_color",
+      "label": "Supporting line color",
+      "default": "#ffffff"
     },
     {
       "type": "header",
