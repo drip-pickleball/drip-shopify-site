@@ -81,7 +81,7 @@
         "min_height": 352,
         "eyebrow": "Wholesale",
         "heading": "The ball they came in asking for.",
-        "body": "Drip is the official ball of the Ultimate Pickleball League. Your customers have already seen it and played with it.",
+        "body": "Drip is built for competitive play. Your customers will feel the difference from their first rally.",
         "cta_label": "Apply for wholesale",
         "cta_link": "#shopify-section-wholesale_style"
       }
@@ -93,8 +93,8 @@
           "type": "card",
           "settings": {
             "icon": "none",
-            "title": "Official UPL ball",
-            "text": "The official ball of the Ultimate Pickleball League. Your customers can watch it played at national level and buy it off your shelf the same week."
+            "title": "Built for serious play",
+            "text": "A high-performance ball designed for competitive play, with the visibility and consistency players expect."
           }
         },
         "reason_players": {
@@ -272,7 +272,7 @@
           "settings": {
             "icon": "none",
             "title": "On the broadcast",
-            "text": "UPL competition puts Drip in front of a national audience every match week."
+            "text": "Drip puts your store in front of players through club events, local competitions, and community play."
           }
         },
         "demand_court": {
@@ -337,7 +337,7 @@
           "settings": {
             "icon": "none",
             "title": "For your marketing",
-            "text": "Drip product imagery, UPL promotional assets, ready-to-post social content and a digital marketing asset library."
+            "text": "Drip product imagery, ready-to-post social content, and a digital marketing asset library."
           }
         },
         "support_direct": {

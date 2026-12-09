@@ -12,8 +12,8 @@
     "hero": {
       "type": "drip-hero",
       "settings": {
-        "background_type": "video",
-        "video": "shopify://files/videos/C001_A038_0813HR.mov",
+        "background_type": "image",
+        "video": "",
         "image": "shopify://shop_images/drip-background-v3.png",
         "fallback_image_name": "drip-background-2.png",
         "focus_x_mobile": 40,
@@ -21,7 +21,8 @@
         "overlay_opacity": 0,
         "height": 100,
         "show_lockup": false,
-        "eyebrow": "Engineered perfection.",
+        "hero_text_color": "#aaaaaa",
+        "eyebrow": "PERFORMANCE ENGINERED.",
         "heading": "The ball\nserious players\nchoose.",
         "supporting_line": "Trusted from local courts to championship weekends.",
         "cta_label": "Shop Drip",
@@ -412,7 +413,7 @@
         "scrim_opacity": 0,
         "min_height": 352,
         "eyebrow": "INNOVATIVE DESIGN.",
-        "heading": "Engineered perfection.",
+        "heading": "PERFORMANCE ENGINERED.",
         "body": "Ready for your next game?",
         "cta_label": "Shop Drip 48",
         "cta_link": "shopify://collections/pickleballs"

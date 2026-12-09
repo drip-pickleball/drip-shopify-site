@@ -80,7 +80,7 @@
   background-color: var(--color-bg);
 }
 
-/* Dawn's page-width caps at the merchant's `settings.page_width` and uses its
+/* Dawn's page-width caps at the merchant's `settings.drip_page_width` and uses its
    own 1.5rem/5rem margins. Re-pointing it at the DRIP container keeps the grid
    in the same rail as the header, footer and homepage bands — misalignment
    between the logo and the first card is exactly the kind of detail that reads
