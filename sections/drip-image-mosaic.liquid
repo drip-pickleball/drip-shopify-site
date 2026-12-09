@@ -36,6 +36,16 @@
   assign feature_focal_style = 'object-position: ' | append: feature_focal | append: ';'
 -%}
 
+{%- style -%}
+  {%- if section.settings.heading_color != blank -%}
+    #shopify-section-{{ section.id }} .mosaic__heading { color: {{ section.settings.heading_color }}; }
+  {%- endif -%}
+  {%- if section.settings.text_color != blank -%}
+    #shopify-section-{{ section.id }} .mosaic__content,
+    #shopify-section-{{ section.id }} .mosaic__body { color: {{ section.settings.text_color }}; }
+  {%- endif -%}
+{%- endstyle -%}
+
 <section
   class="mosaic {% if section.settings.width == 'wide' %}mosaic--wide{% endif %}"
   style="
@@ -358,6 +368,18 @@
       "label": "Background",
       "info": "Shows through the gaps between images.",
       "default": "#0B090C"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
     }
   ],
   "blocks": [
