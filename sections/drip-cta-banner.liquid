@@ -64,11 +64,11 @@
       {%- endif -%}
 
       {%- if section.settings.heading != blank -%}
-        <h2 class="cta-banner__heading">{{ section.settings.heading | escape }}</h2>
+        <h2 class="cta-banner__heading u-hero-heading">{{ section.settings.heading | escape }}</h2>
       {%- endif -%}
 
       {%- if section.settings.body != blank -%}
-        <p class="cta-banner__body">{{ section.settings.body | escape }}</p>
+        <p class="cta-banner__body u-hero-supporting">{{ section.settings.body | escape }}</p>
       {%- endif -%}
 
       {%- if section.settings.cta_label != blank -%}

@@ -308,10 +308,11 @@
   --font-body-weight: var(--weight-regular);
   --font-body-weight-bold: var(--weight-bold);
 
-  --font-heading-family: var(--font-heading);
-  --font-heading-style: italic;
-  --font-heading-weight: 900;
+  --font-heading-family: var(--font-display);
+  --font-heading-style: normal;
+  --font-heading-weight: var(--weight-display);
 }
+
 
 /* ==========================================================================
    HEADINGS — Montserrat Black Italic sitewide, matching the homepage hero.
@@ -344,7 +345,8 @@ html body :is(
   .orsc-h2,
   .orsc-hero__heading,
   .drip-cgrid__empty-title,
-  .cro-pdp h1
+  .cro-pdp h1,
+  .collection__title .title
 ) {
   font-family: var(--font-heading);
   font-weight: 900;
@@ -356,4 +358,49 @@ html body #MainContent .main-page-title {
   font-family: var(--font-heading);
   font-weight: 900;
   font-style: italic;
+}
+
+/* Montserrat Black runs wider than Zalando: keep long single words
+   ("SUBSCRIPTIONS") inside a 390px phone. */
+@media screen and (max-width: 749px) {
+  html body .science-split__heading {
+    font-size: 3.6rem;
+  }
+
+  html body .fcard__heading {
+    font-size: 2.8rem;
+  }
+}
+
+/* ==========================================================================
+   UTILITIES — the homepage hero's type, reusable anywhere.
+   Add to any heading / line of copy. Colours default to the hero's
+   (lime heading, white supporting line); override per use with
+   --u-hero-heading-color / --u-hero-supporting-color.
+   ========================================================================== */
+html body .u-hero-heading {
+  max-width: 35rem;
+  color: var(--u-hero-heading-color, var(--brand-accent));
+  font-family: var(--font-heading);
+  font-size: var(--text-h3);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: normal;
+  line-height: var(--leading-heading);
+  text-transform: uppercase;
+}
+
+html body .u-hero-supporting {
+  max-width: 34ch;
+  color: var(--u-hero-supporting-color, #fff);
+  font-size: var(--text-h4);
+  font-style: italic;
+  line-height: var(--leading-body);
+}
+
+@media screen and (min-width: 750px) {
+  html body .u-hero-heading {
+    max-width: 46rem;
+    font-size: var(--text-h2);
+  }
 }
