@@ -25,11 +25,11 @@
       "settings": {
         "header_layout": "overlay",
         "background": "#0b090c",
-        "pill_label": "ALL-COURT",
+        "pill_label": "OUTDOOR PERFORMANCE BALL",
         "rating_value": "4.8",
         "rating_text": "4.8/5 · 620 reviews",
         "intro_from_description": true,
-        "spec_pill": "Advanced Seam | 48 Hole | High Visibility",
+        "spec_pill": "Advanced Seam | 48 Hole | Ultra Performance",
         "preorders_open": true,
         "preorder_closed_message": "Preorders Opening Soon",
         "show_dynamic_checkout": false,
