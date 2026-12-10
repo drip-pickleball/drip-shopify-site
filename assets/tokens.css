@@ -103,6 +103,7 @@
 
   /* Roles — flip a role here rather than at every call site. */
   --font-display: var(--font-sans); /* headings — measured normal-width, not expanded */
+  --font-heading: 'Montserrat', var(--font-sans); /* section headings — Black Italic, see end of file */
   --font-body: var(--font-sans);
   --font-eyebrow: var(--font-sans); /* lumo-green italic labels — width class unconfirmed */
 
@@ -307,8 +308,52 @@
   --font-body-weight: var(--weight-regular);
   --font-body-weight-bold: var(--weight-bold);
 
-  --font-heading-family: var(--font-display);
-  --font-heading-style: normal;
-  --font-heading-weight: var(--weight-display);
+  --font-heading-family: var(--font-heading);
+  --font-heading-style: italic;
+  --font-heading-weight: 900;
 }
 
+/* ==========================================================================
+   HEADINGS — Montserrat Black Italic sitewide, matching the homepage hero.
+   One list here instead of edits in every section. `html body` lifts the
+   specificity above the single-class rules in each section's stylesheet.
+   Only typeface, weight, style and tracking change; sizes stay per section.
+   ========================================================================== */
+html body :is(
+  .hero__heading,
+  .amb-h2,
+  .amb-hero__heading,
+  .athlete-banner__heading,
+  .chips__heading,
+  .drip-cbanner__title,
+  .xsell__heading,
+  .cta-banner-v2__heading,
+  .cta-banner__heading,
+  .fcard__heading,
+  .facility-subs__heading,
+  .featcards__heading,
+  .hotspots__heading,
+  .mosaic__heading,
+  .pdp-title,
+  .ladder__heading,
+  .science-split__heading,
+  .fsub-h2,
+  .mint-h2,
+  .mint-h3,
+  .mint-hero__heading,
+  .orsc-h2,
+  .orsc-hero__heading,
+  .drip-cgrid__empty-title,
+  .cro-pdp h1
+) {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: normal;
+}
+
+html body #MainContent .main-page-title {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-style: italic;
+}
