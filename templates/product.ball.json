@@ -384,12 +384,12 @@
       "type": "drip-cta-banner",
       "settings": {
         "fallback_image_name": "photoshoot-1.jpg",
-        "scrim_opacity": 70,
+        "scrim_opacity": 0,
         "min_height": 352,
         "eyebrow": "Unmatched Performance",
         "heading": "Play DRIP.",
         "body": "",
-        "cta_label": "Shop DRIP 48",
+        "cta_label": "SHOP DRIP BALLS",
         "cta_link": ""
       }
     }
