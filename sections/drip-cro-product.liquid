@@ -192,7 +192,7 @@
                   {{ 'products.product.add_to_cart' | t }}
                 {%- endif -%}
               </span>
-              <div class="loading__spinner hidden">{% render 'loading-spinner' %}</div>
+              {% render 'loading-spinner' %}
             </button>
           </div>
 
@@ -245,7 +245,7 @@
       <div class="ma-strip-track">
         {%- for pass in (1..2) -%}
           <div class="ma-strip-set"{% if pass == 2 %} aria-hidden="true"{% endif %}>
-            {%- for strip_item in strip_items -%}<span>{{ strip_item | escape }}</span>{%- endfor -%}
+            {%- for strip_item in strip_items -%}<span><svg class="ma-strip-tick" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m4 10.5 4 4 8-9"/></svg>{{ strip_item | escape }}</span>{%- endfor -%}
           </div>
         {%- endfor -%}
       </div>
@@ -613,6 +613,8 @@
   }
   .cro-pdp .ma-strip-track, .cro-pdp .ma-strip-set { display: contents; }
   .cro-pdp .ma-strip-set[aria-hidden] { display: none; }
+  .cro-pdp .ma-strip-set span { display: inline-flex; align-items: center; gap: 10px; }
+  .cro-pdp .ma-strip-tick { width: 1em; height: 1em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   @keyframes cro-strip-marquee { to { transform: translateX(-50%); } }
 
   @media (max-width: 1000px) {

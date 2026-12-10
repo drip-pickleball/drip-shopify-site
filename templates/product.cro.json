@@ -30,7 +30,7 @@
         "rating_text": "4.8/5 · 620 reviews",
         "intro_from_description": true,
         "spec_pill": "Advanced Seam | 48 Hole | High Visibility",
-        "preorders_open": false,
+        "preorders_open": true,
         "preorder_closed_message": "Preorders Opening Soon",
         "show_dynamic_checkout": false,
         "assurance_text": "Secure checkout",
