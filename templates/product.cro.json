@@ -1,0 +1,302 @@
+{
+  "sections": {
+    "main": {
+      "type": "drip-cro-product",
+      "blocks": {
+        "specs": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Specifications",
+            "content": "<ul><li><strong>Pack:</strong> 3 balls in a resealable pouch</li><li><strong>Weight:</strong> 26 g per ball</li><li><strong>Diameter:</strong> 74 mm</li><li><strong>Holes:</strong> 48, with chamfered edges</li><li><strong>Construction:</strong> injection molded with new seam technology</li><li><strong>Colour:</strong> high-visibility fluorescent green</li><li><strong>Approval:</strong> USA Pickleball approved for sanctioned play</li></ul>"
+          }
+        },
+        "shipping": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Shipping",
+            "content": "<p>Free shipping on orders over $150. Shipping rates and delivery times for your address are shown at checkout.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "specs",
+        "shipping"
+      ],
+      "settings": {
+        "header_layout": "overlay",
+        "background": "#0b090c",
+        "pill_label": "ALL-COURT",
+        "rating_value": "4.8",
+        "rating_text": "4.8/5 · 620 reviews",
+        "intro_from_description": true,
+        "spec_pill": "Advanced Seam | 48 Hole | High Visibility",
+        "preorders_open": false,
+        "preorder_closed_message": "Preorders Opening Soon",
+        "show_dynamic_checkout": false,
+        "assurance_text": "Secure checkout",
+        "description_accordion": false,
+        "description_heading": "Description",
+        "strip_1": "Advanced seam",
+        "strip_2": "48-hole design",
+        "strip_3": "True bounce",
+        "strip_4": "Built to last",
+        "strip_background": "#bad60b",
+        "strip_text": "#0b090c"
+      }
+    },
+    "science_split": {
+      "type": "drip-science-split",
+      "settings": {
+        "eyebrow": "Innovative Design",
+        "heading": "Built for consistency.",
+        "body": "<p>DRIP Pickleballs feature new seam technology and a chamfered-edge 48-hole design to prevent cracking and deformation. Color optimized for maximum visibility in all conditions.</p>",
+        "checklist": "New Seam Technology\nOptimized Hole Pattern\nClear Visibility",
+        "button_label": "",
+        "button_url": "",
+        "link_label": "",
+        "link_url": "",
+        "image": "shopify://shop_images/drip-ball-callouts-new-seam.png",
+        "image_name": "hotspots-image-v3.png",
+        "image_ratio": "1.778",
+        "background_image": "shopify://shop_images/court_background.png",
+        "background_image_name": "court-background-v1.png",
+        "tint_opacity": 65,
+        "background": "#000000",
+        "copy_width": 46,
+        "padding_block": 96
+      }
+    },
+    "feature_cards": {
+      "type": "drip-feature-cards",
+      "blocks": {
+        "flight": {
+          "type": "card",
+          "settings": {
+            "icon": "value-props-icon-ball-design",
+            "title": "48-hole DESIGN",
+            "text": "Balanced air-flow for a straighter flight path."
+          }
+        },
+        "bounce": {
+          "type": "card",
+          "settings": {
+            "icon": "value-props-icon-advanced-seam",
+            "title": "Advanced Seam",
+            "text": "Structural stability for lasting performance."
+          }
+        },
+        "durable": {
+          "type": "card",
+          "settings": {
+            "icon": "value-props-icon-true-bounce",
+            "title": "True Bounce",
+            "text": "Enhanced design for consistent bounce."
+          }
+        },
+        "trusted": {
+          "type": "card",
+          "settings": {
+            "icon": "value-props-icon-built-to-last",
+            "title": "Built to Last",
+            "text": "Optimized construction for superior durability."
+          }
+        }
+      },
+      "block_order": [
+        "flight",
+        "bounce",
+        "durable",
+        "trusted"
+      ],
+      "settings": {
+        "eyebrow": "Why players choose DRIP",
+        "heading": "",
+        "background": "#0b090c",
+        "card_background": "#1f161b",
+        "padding_block": 64,
+        "icon_color": "accent",
+        "icon_size": 40
+      }
+    },
+    "reviews": {
+      "type": "drip-reviews",
+      "blocks": {
+        "one": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "headline": "Consistent every time.",
+            "quote": "The DRIP 48 is the most consistent ball I've played with. True flight, great bounce, and super durable.",
+            "name": "Jordan W.",
+            "badge": "Verified Buyer"
+          }
+        },
+        "two": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "headline": "Tournament ready.",
+            "quote": "We use DRIP 48 in our league tournaments. It holds up and plays great indoors and outdoors.",
+            "name": "Maya T.",
+            "badge": "Verified Buyer"
+          }
+        },
+        "three": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "headline": "My go-to ball.",
+            "quote": "Whether I'm training or just playing for fun, I grab DRIP. Quality you can feel on every shot.",
+            "name": "Alex R.",
+            "badge": "Verified Buyer"
+          }
+        }
+      },
+      "block_order": [
+        "one",
+        "two",
+        "three"
+      ],
+      "disabled": true,
+      "settings": {
+        "eyebrow": "Trusted by players",
+        "rating_value": "4.8",
+        "rating_count": "620",
+        "count_label": "reviews",
+        "cta_label": "Write a review",
+        "cta_link": "",
+        "background": "#0b090c",
+        "card_background": "#151114",
+        "padding_block": 64,
+        "avatar_size": 40
+      }
+    },
+    "drip_testimonials_PQybhX": {
+      "type": "drip-testimonials",
+      "blocks": {
+        "testimonial_LdKxm6": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "DRIP 48 plays true every time. The flight, the bounce—so consistent. It just feels right.",
+            "name": "Jordan W.",
+            "rating": "4.5 DUPR"
+          }
+        },
+        "testimonial_ndpiz8": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "You can feel the difference from the first rally. Durable, predictable, and dialed in.",
+            "name": "Maya T.",
+            "rating": "4.0 DUPR"
+          }
+        },
+        "testimonial_kXAehr": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "My go-to for tournaments and training. It holds up and helps my game stay sharp.",
+            "name": "Alex R.",
+            "rating": "4.8 DUPR"
+          }
+        }
+      },
+      "block_order": [
+        "testimonial_LdKxm6",
+        "testimonial_ndpiz8",
+        "testimonial_kXAehr"
+      ],
+      "disabled": true,
+      "name": "DRIP testimonials",
+      "settings": {
+        "eyebrow": "Trusted by players",
+        "avatar_size": 48,
+        "background": "#151114",
+        "padding_block": 96
+      }
+    },
+    "cross_sell": {
+      "type": "drip-cross-sell",
+      "blocks": {
+        "pack_10": {
+          "type": "product",
+          "settings": {
+            "product": "",
+            "title": "",
+            "button_label": "Add to cart"
+          }
+        },
+        "pack_50": {
+          "type": "product",
+          "settings": {
+            "product": "",
+            "title": "",
+            "button_label": "Add to cart"
+          }
+        },
+        "bucket": {
+          "type": "product",
+          "settings": {
+            "product": "",
+            "title": "",
+            "button_label": "Add to cart"
+          }
+        },
+        "bag": {
+          "type": "product",
+          "settings": {
+            "product": "",
+            "title": "",
+            "button_label": "Add to cart"
+          }
+        },
+        "paddles": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "subtitle": "View Collection",
+            "button_label": "Shop paddles"
+          }
+        }
+      },
+      "block_order": [
+        "pack_10",
+        "pack_50",
+        "bucket",
+        "bag",
+        "paddles"
+      ],
+      "disabled": true,
+      "settings": {
+        "eyebrow": "Complete your game",
+        "heading": "",
+        "button_behaviour": "add",
+        "background": "#0b090c",
+        "card_background": "#1f161b",
+        "padding_block": 64,
+        "media_ratio": "1"
+      }
+    },
+    "cta_banner": {
+      "type": "drip-cta-banner",
+      "settings": {
+        "fallback_image_name": "photoshoot-1.jpg",
+        "scrim_opacity": 70,
+        "min_height": 352,
+        "eyebrow": "Unmatched Performance",
+        "heading": "Play DRIP.",
+        "body": "",
+        "cta_label": "Shop DRIP 48",
+        "cta_link": ""
+      }
+    }
+  },
+  "order": [
+    "main",
+    "science_split",
+    "feature_cards",
+    "reviews",
+    "drip_testimonials_PQybhX",
+    "cross_sell",
+    "cta_banner"
+  ]
+}

@@ -1,0 +1,715 @@
+{%- comment -%}
+  DRIP CRO product hero (templates/product.cro.json).
+
+  Ported from Mint Sport's "CRO" PDP (mint-sport-dwell, sections/mon-ami-conversion-pdp.liquid):
+  same two-column grid, square gallery with arrows and a five-up thumbnail row, pill, star
+  rating, title and intro type, spec pill, price, quantity + add-to-cart row, accordions and the
+  highlight strip. Only the top of that page comes across; everything below the strip is the
+  Drip template's own sections. Colours are Drip's (dark ground, lumo-green accent), not Mint's.
+
+  Add to cart uses Dawn's <product-form> (assets/product-form.js), the same as
+  drip-main-product, so the cart drawer opens and refreshes. It needs the .loading__spinner.
+{%- endcomment -%}
+
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign product_form_id = 'cro-form-' | append: section.id
+
+  assign rating_value = section.settings.rating_value | default: '0' | times: 1.0
+  assign rating_full = rating_value | floor
+  assign rating_fraction = rating_value | minus: rating_full
+  assign rating_half = false
+  if rating_fraction >= 0.75
+    assign rating_full = rating_full | plus: 1
+  elsif rating_fraction >= 0.25
+    assign rating_half = true
+  endif
+  assign rating_half_index = rating_full | plus: 1
+
+  assign intro_html = section.settings.intro
+  assign description_rest = blank
+  if section.settings.intro_from_description and product.description != blank
+    assign description_first = product.description | split: '</p>' | first | append: '</p>'
+    assign intro_html = description_first | strip
+    assign description_rest = product.description | remove_first: description_first | strip
+  endif
+
+  assign can_buy = true
+  if section.settings.preorders_open == false or current_variant == null or current_variant.available == false
+    assign can_buy = false
+  endif
+-%}
+
+<div
+  class="cro-pdp{% if section.settings.header_layout == 'overlay' %} cro-pdp--header-offset{% endif %}"
+  id="cro-{{ section.id }}"
+  style="--cro-bg: {{ section.settings.background }}; --cro-strip-bg: {{ section.settings.strip_background }}; --cro-strip-text: {{ section.settings.strip_text }};"
+>
+  <div class="ma-purchase ma-wrap" id="cro-purchase-{{ section.id }}">
+    <div class="ma-gallery">
+      <div class="ma-stage">
+        {%- assign first_media = current_variant.featured_media | default: product.featured_media -%}
+        {%- if first_media != blank -%}
+          {{
+            first_media.preview_image
+            | image_url: width: 1400
+            | image_tag:
+              class: 'ma-main-image',
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '375, 550, 750, 1000, 1400',
+              sizes: '(min-width: 750px) 46vw, 100vw',
+              alt: first_media.alt | default: product.title
+          }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'ma-main-image' }}
+        {%- endif -%}
+        {%- if product.media.size > 1 -%}
+          <button class="ma-arrow ma-prev" type="button" data-gallery="-1" aria-label="{{ 'general.slider.previous_slide' | t }}">
+            {% render 'svg-icons', icon: 'chevron-left', class: 'ma-arrow__icon' %}
+          </button>
+          <button class="ma-arrow ma-next" type="button" data-gallery="1" aria-label="{{ 'general.slider.next_slide' | t }}">
+            {% render 'svg-icons', icon: 'chevron-right', class: 'ma-arrow__icon' %}
+          </button>
+        {%- endif -%}
+      </div>
+      {%- if product.media.size > 1 -%}
+        <div class="ma-thumbs">
+          {%- for media in product.media -%}
+            <button
+              type="button"
+              data-image="{{ media.preview_image | image_url: width: 1400 }}"
+              data-alt="{{ media.alt | default: product.title | escape }}"
+              aria-label="{{ 'products.product.media.image_available' | t: index: forloop.index }}"
+              aria-current="{% if media.id == first_media.id %}true{% else %}false{% endif %}"
+            >
+              {{- media.preview_image | image_url: width: 200 | image_tag: loading: 'lazy', widths: '100, 200', sizes: '100px', alt: '' -}}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="ma-details">
+      {%- if section.settings.pill_label != blank -%}
+        <span class="ma-pill">{{ section.settings.pill_label | escape }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.rating_text != blank -%}
+        <div class="ma-rating">
+          <span class="ma-stars" role="img" aria-label="{{ rating_value }} out of 5 stars">
+            {%- for i in (1..5) -%}
+              {%- if i <= rating_full -%}
+                <span aria-hidden="true">★</span>
+              {%- elsif rating_half and i == rating_half_index -%}
+                <span class="ma-star-half" aria-hidden="true">★</span>
+              {%- else -%}
+                <span class="ma-star-empty" aria-hidden="true">★</span>
+              {%- endif -%}
+            {%- endfor -%}
+          </span>
+          <span>{{ section.settings.rating_text | escape }}</span>
+        </div>
+      {%- endif -%}
+
+      <h1>{{ product.title | escape }}</h1>
+
+      {%- if intro_html != blank -%}
+        <div class="ma-intro">{{ intro_html }}</div>
+      {%- endif -%}
+
+      {%- if section.settings.spec_pill != blank -%}
+        <ul class="ma-spec-pill" role="list">
+          {%- assign spec_items = section.settings.spec_pill | split: '|' -%}
+          {%- for spec_item in spec_items -%}
+            {%- assign spec_text = spec_item | strip -%}
+            {%- if spec_text != blank -%}<li>{{ spec_text | escape }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      <div class="ma-prices">
+        <strong data-price>{{ current_variant.price | money }}</strong>
+        {%- if current_variant.compare_at_price > current_variant.price -%}
+          <s>{{ current_variant.compare_at_price | money }}</s>
+        {%- endif -%}
+      </div>
+
+      <product-form class="product-form" data-section-id="{{ section.id }}">
+        <div class="product-form__error-message-wrapper ma-cart-error" role="alert" hidden>
+          <span class="product-form__error-message"></span>
+        </div>
+        {%- form 'product', product, id: product_form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+          {%- if product.has_only_default_variant -%}
+            <input type="hidden" name="id" value="{{ current_variant.id }}" class="product-variant-id">
+          {%- else -%}
+            <label class="ma-label" for="cro-variant-{{ section.id }}">{{ product.options.first | escape }}</label>
+            <select name="id" id="cro-variant-{{ section.id }}" class="ma-variant product-variant-id">
+              {%- for variant in product.variants -%}
+                <option
+                  value="{{ variant.id }}"
+                  data-price="{{ variant.price | money | escape }}"
+                  {% if variant.id == current_variant.id %}selected{% endif %}
+                  {% unless variant.available %}disabled{% endunless %}
+                >
+                  {{- variant.title | escape -}}
+                </option>
+              {%- endfor -%}
+            </select>
+          {%- endif -%}
+
+          <div class="ma-buyrow">
+            <div class="ma-quantity">
+              <button type="button" data-quantity="-1" aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}">&minus;</button>
+              <input
+                name="quantity"
+                type="number"
+                min="{{ current_variant.quantity_rule.min | default: 1 }}"
+                step="{{ current_variant.quantity_rule.increment | default: 1 }}"
+                {% if current_variant.quantity_rule.max %}max="{{ current_variant.quantity_rule.max }}"{% endif %}
+                value="{{ current_variant.quantity_rule.min | default: 1 }}"
+                aria-label="{{ 'products.product.quantity.label' | t }}"
+              >
+              <button type="button" data-quantity="1" aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}">+</button>
+            </div>
+            <button
+              id="ProductSubmitButton-{{ section.id }}"
+              class="ma-button ma-add product-form__submit"
+              type="submit"
+              name="add"
+              {% unless can_buy %}disabled aria-disabled="true"{% endunless %}
+            >
+              <span>
+                {%- if section.settings.preorders_open == false -%}
+                  {{ section.settings.preorder_closed_message | escape }}
+                {%- elsif current_variant == null -%}
+                  {{ 'products.product.unavailable' | t }}
+                {%- elsif current_variant.available == false -%}
+                  {{ 'products.product.sold_out' | t }}
+                {%- else -%}
+                  {{ 'products.product.add_to_cart' | t }}
+                {%- endif -%}
+              </span>
+              <div class="loading__spinner hidden">{% render 'loading-spinner' %}</div>
+            </button>
+          </div>
+
+          {%- if can_buy and section.settings.show_dynamic_checkout -%}
+            <div class="ma-dynamic-checkout">{{ form | payment_button }}</div>
+          {%- endif -%}
+        {%- endform -%}
+      </product-form>
+
+      {%- if section.settings.assurance_text != blank -%}
+        <div class="ma-assurances">
+          <span>
+            {% render 'svg-icons', icon: 'lock', class: 'ma-assurance-icon' %}
+            <span>{{ section.settings.assurance_text | escape }}</span>
+          </span>
+        </div>
+      {%- endif -%}
+
+      <div class="ma-accordions">
+        {%- if section.settings.description_accordion and description_rest != blank -%}
+          <details>
+            <summary>{{ section.settings.description_heading | default: 'Description' | escape }}</summary>
+            <div>{{ description_rest }}</div>
+          </details>
+        {%- endif -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'accordion' and block.settings.heading != blank -%}
+            <details {{ block.shopify_attributes }}>
+              <summary>{{ block.settings.heading | escape }}</summary>
+              <div>{{ block.settings.content }}</div>
+            </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  {%- liquid
+    assign strip_items = ''
+    for i in (1..4)
+      assign strip_key = 'strip_' | append: i
+      if section.settings[strip_key] != blank
+        assign strip_items = strip_items | append: section.settings[strip_key] | append: '|'
+      endif
+    endfor
+    assign strip_items = strip_items | split: '|'
+  -%}
+  {%- if strip_items.size > 0 -%}
+    <div class="ma-strip">
+      <div class="ma-strip-track">
+        {%- for pass in (1..2) -%}
+          <div class="ma-strip-set"{% if pass == 2 %} aria-hidden="true"{% endif %}>
+            {%- for strip_item in strip_items -%}<span>{{ strip_item | escape }}</span>{%- endfor -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+<script>
+  (() => {
+    const root = document.getElementById('cro-{{ section.id }}');
+    if (!root) return;
+
+    // Gallery: thumbnails, arrows and swipe all set one index.
+    const thumbs = [...root.querySelectorAll('.ma-thumbs [data-image]')];
+    const main = root.querySelector('.ma-main-image');
+    const prev = root.querySelector('[data-gallery="-1"]');
+    const next = root.querySelector('[data-gallery="1"]');
+    let index = Math.max(0, thumbs.findIndex((b) => b.getAttribute('aria-current') === 'true'));
+
+    const sync = () => {
+      if (prev) prev.disabled = index === 0;
+      if (next) next.disabled = index === thumbs.length - 1;
+    };
+    const show = (i) => {
+      if (!thumbs.length || !main) return;
+      index = Math.max(0, Math.min(thumbs.length - 1, i));
+      const button = thumbs[index];
+      main.removeAttribute('srcset');
+      main.src = button.dataset.image;
+      main.alt = button.dataset.alt;
+      thumbs.forEach((b, n) => b.setAttribute('aria-current', String(n === index)));
+      const rail = button.parentElement;
+      rail.scrollTo({ left: rail.scrollLeft + button.getBoundingClientRect().left - rail.getBoundingClientRect().left, behavior: 'smooth' });
+      sync();
+    };
+    sync();
+    thumbs.forEach((b, i) => b.addEventListener('click', () => show(i)));
+    root.querySelectorAll('[data-gallery]').forEach((b) => b.addEventListener('click', () => show(index + Number(b.dataset.gallery))));
+
+    const stage = root.querySelector('.ma-stage');
+    let startX = null;
+    let startY = 0;
+    stage?.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { startX = null; return; }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    stage?.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      startX = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    // Quantity stepper.
+    const qty = root.querySelector('[name=quantity]');
+    root.querySelectorAll('[data-quantity]').forEach((b) => b.addEventListener('click', () => {
+      const min = Number(qty.min) || 1;
+      const max = Number(qty.max) || Infinity;
+      const step = Number(qty.step) || 1;
+      qty.value = Math.min(max, Math.max(min, (Number(qty.value) || min) + Number(b.dataset.quantity) * step));
+    }));
+
+    // Multi-variant products: keep the price in step with the select.
+    const select = root.querySelector('select[name=id]');
+    select?.addEventListener('change', () => {
+      const price = select.selectedOptions[0]?.dataset.price;
+      if (price) root.querySelector('[data-price]').textContent = price;
+    });
+  })();
+</script>
+
+{% stylesheet %}
+  .cro-pdp {
+    --ma-accent: var(--brand-accent, #bad60b);
+    --ma-surface: var(--color-bg-alt, #151114);
+    --ma-line: var(--color-border-strong, rgba(255, 255, 255, 0.24));
+    background: var(--cro-bg, #0b090c);
+    color: var(--color-text, #e6e6e6);
+    font-family: var(--font-sans, 'Zalando Sans', sans-serif);
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  .cro-pdp--header-offset { padding-top: var(--header-height); }
+  .cro-pdp * { box-sizing: border-box; }
+  .cro-pdp [hidden] { display: none !important; }
+  .cro-pdp h1 {
+    font-family: inherit;
+    color: inherit;
+    font-size: 33px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    margin: 15px 0 14px;
+  }
+  .cro-pdp p { margin: 0 0 16px; }
+  .cro-pdp a { color: inherit; }
+
+  .cro-pdp .ma-wrap { max-width: 1440px; padding: 0 4%; margin: auto; }
+  .cro-pdp .ma-purchase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4%;
+    padding-top: 36px;
+    padding-bottom: 38px;
+  }
+  .cro-pdp .ma-gallery, .cro-pdp .ma-details { min-width: 0; }
+
+  /* Gallery */
+  .cro-pdp .ma-stage {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: var(--ma-surface);
+    touch-action: pan-y pinch-zoom;
+  }
+  .cro-pdp .ma-stage img, .cro-pdp .ma-stage svg.ma-main-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    display: block;
+  }
+  .cro-pdp .ma-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ma-accent);
+    color: #0b090c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+  }
+  .cro-pdp .ma-arrow:disabled { background: #3a3639; color: #7c797b; cursor: default; }
+  .cro-pdp .ma-arrow__icon { width: 22px; height: 22px; }
+  .cro-pdp .ma-prev { left: -15px; }
+  .cro-pdp .ma-next { right: -15px; }
+  .cro-pdp .ma-thumbs { display: flex; gap: 8px; margin-top: 10px; overflow: auto; scrollbar-width: thin; }
+  .cro-pdp .ma-thumbs button {
+    flex: 0 0 calc((100% - 32px) / 5);
+    aspect-ratio: 1;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    padding: 0;
+    background: var(--ma-surface);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .cro-pdp .ma-thumbs button[aria-current='true'] { border-color: var(--ma-accent); }
+  .cro-pdp .ma-thumbs img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  /* Details */
+  .cro-pdp .ma-pill {
+    display: inline-block;
+    background: var(--ma-accent);
+    color: #0b090c;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 30px;
+    padding: 4px 24px;
+  }
+  .cro-pdp .ma-rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 20px;
+    min-height: 25px;
+    font-size: 16px;
+  }
+  .cro-pdp .ma-stars {
+    display: inline-flex;
+    color: var(--ma-accent);
+    font-family: Arial, sans-serif;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .cro-pdp .ma-star-empty { color: #3a3639; }
+  .cro-pdp .ma-star-half {
+    color: transparent;
+    background: linear-gradient(90deg, var(--ma-accent) 50%, #3a3639 50%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .cro-pdp .ma-intro { font-size: 20px; line-height: 1.3; margin: 0 0 16px; }
+  .cro-pdp .ma-intro :is(p, ul, ol) { margin: 0; }
+  .cro-pdp .ma-intro > :is(p, ul, ol) + :is(p, ul, ol) { margin-top: 11px; }
+
+  .cro-pdp .ma-spec-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 0;
+    list-style: none;
+    margin: 0;
+    padding: 7px 16px;
+    border: 1px solid var(--ma-line);
+    border-radius: 999px;
+    background: var(--ma-surface);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .cro-pdp .ma-spec-pill li { display: inline-flex; align-items: center; }
+  .cro-pdp .ma-spec-pill li::before {
+    content: '';
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1px;
+    height: 0.95em;
+    margin: 0 10px;
+    background: var(--ma-line);
+  }
+  .cro-pdp .ma-spec-pill li:first-child::before { display: none; }
+
+  .cro-pdp .ma-prices { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin: 14px 0 3px; }
+  .cro-pdp .ma-prices strong { font-size: 30px; }
+  .cro-pdp .ma-prices s { font-size: 30px; font-weight: 500; color: #7c797b; }
+
+  .cro-pdp .ma-label { display: block; font-size: 14px; font-weight: 700; margin: 12px 0 6px; }
+  .cro-pdp .ma-variant {
+    width: 100%;
+    border: 1px solid var(--ma-line);
+    border-radius: 6px;
+    background: var(--ma-surface);
+    color: inherit;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 16px;
+  }
+  .cro-pdp .ma-buyrow { display: flex; gap: 24px; margin: 14px 0 6px; }
+  .cro-pdp .ma-quantity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 150px;
+    height: 68px;
+    padding: 0 12px;
+    border: 2px solid var(--ma-line);
+    border-radius: 40px;
+  }
+  .cro-pdp .ma-quantity button {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    background: #e6e6e6;
+    color: #0b090c;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .cro-pdp .ma-quantity input {
+    width: 40px;
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 26px;
+    font-weight: 700;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .cro-pdp .ma-quantity input::-webkit-inner-spin-button,
+  .cro-pdp .ma-quantity input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .cro-pdp .ma-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 26px;
+    border: 0;
+    border-radius: 45px;
+    background: var(--ma-accent);
+    color: #0b090c;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .cro-pdp .ma-button:hover { background: var(--brand-accent-bright, #cfe24f); }
+  .cro-pdp .ma-add { flex: 1; min-width: 0; }
+  .cro-pdp .ma-add:disabled, .cro-pdp .ma-add[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+  .cro-pdp .ma-add.loading > span { visibility: hidden; }
+  .cro-pdp .ma-add .loading__spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .cro-pdp .ma-add .loading__spinner.hidden { display: none; }
+  .cro-pdp .ma-add .spinner { width: 22px; height: 22px; }
+  .cro-pdp .ma-button:focus-visible, .cro-pdp button:focus-visible, .cro-pdp summary:focus-visible {
+    outline: 3px solid var(--ma-accent);
+    outline-offset: 4px;
+  }
+  .cro-pdp .ma-cart-error { color: #ff6b6b; font-size: 14px; margin: 8px 0 0; }
+  .cro-pdp .ma-dynamic-checkout {
+    margin: 12px 0;
+    --shopify-accelerated-checkout-button-block-size: 54px;
+    --shopify-accelerated-checkout-button-border-radius: 40px;
+  }
+
+  .cro-pdp .ma-assurances {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    margin: 8px 0 18px;
+  }
+  .cro-pdp .ma-assurances > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .cro-pdp .ma-assurance-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+  .cro-pdp .ma-accordions details { border-top: 1px solid var(--ma-line); padding: 18px 12px; }
+  .cro-pdp .ma-accordions details:last-child { border-bottom: 1px solid var(--ma-line); }
+  .cro-pdp .ma-accordions summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 28px;
+    padding: 0;
+    font-size: 20px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .cro-pdp .ma-accordions summary::-webkit-details-marker { display: none; }
+  .cro-pdp .ma-accordions summary::after { content: '+'; font-size: 27px; font-weight: 400; line-height: 28px; }
+  .cro-pdp .ma-accordions details[open] summary::after { content: '\2212'; }
+  .cro-pdp .ma-accordions details > div { padding-top: 18px; font-size: 17px; line-height: 1.6; }
+  .cro-pdp .ma-accordions details > div > :last-child { margin-bottom: 0; }
+  .cro-pdp .ma-accordions ul { margin: 0 0 16px; padding-left: 1.2em; list-style: disc; }
+  .cro-pdp .ma-accordions li + li { margin-top: 6px; }
+
+  /* Highlight strip */
+  .cro-pdp .ma-strip {
+    display: flex;
+    justify-content: center;
+    gap: 45px;
+    padding: 14px 24px;
+    background: var(--cro-strip-bg);
+    color: var(--cro-strip-text);
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .cro-pdp .ma-strip-track, .cro-pdp .ma-strip-set { display: contents; }
+  .cro-pdp .ma-strip-set[aria-hidden] { display: none; }
+  @keyframes cro-strip-marquee { to { transform: translateX(-50%); } }
+
+  @media (max-width: 1000px) {
+    .cro-pdp .ma-spec-pill { flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 14px; border-radius: 10px; }
+    .cro-pdp .ma-spec-pill li::before { width: 4px; height: 4px; margin: 0 8px 0 0; border-radius: 50%; background: currentColor; }
+    .cro-pdp .ma-spec-pill li:first-child::before { display: inline-block; }
+  }
+
+  @media (max-width: 749px) {
+    .cro-pdp .ma-wrap { padding-left: 18px; padding-right: 18px; }
+    .cro-pdp .ma-purchase { display: flex; flex-direction: column; gap: 26px; padding-top: 20px; padding-bottom: 26px; }
+    .cro-pdp .ma-prev { left: -8px; }
+    .cro-pdp .ma-next { right: -8px; }
+    .cro-pdp .ma-arrow { width: 40px; height: 40px; }
+    .cro-pdp .ma-thumbs { gap: 6px; }
+    .cro-pdp .ma-thumbs button { flex-basis: calc((100% - 24px) / 5); }
+    .cro-pdp .ma-pill { font-size: 14px; padding: 4px 16px; }
+    .cro-pdp .ma-rating { font-size: 13px; margin-top: 14px; gap: 6px; }
+    .cro-pdp .ma-stars { font-size: 22px; }
+    .cro-pdp h1 { font-size: 27px; line-height: 1.22; margin: 15px 0; }
+    .cro-pdp .ma-intro { font-size: 18px; }
+    .cro-pdp .ma-spec-pill { font-size: 12px; padding: 8px 12px; }
+    .cro-pdp .ma-prices strong, .cro-pdp .ma-prices s { font-size: 25px; }
+    .cro-pdp .ma-buyrow { gap: 12px; }
+    .cro-pdp .ma-quantity { height: 56px; flex-basis: 124px; }
+    .cro-pdp .ma-add { font-size: 16px; }
+    .cro-pdp .ma-assurances { justify-content: center; font-size: 12px; }
+    .cro-pdp .ma-accordions summary { font-size: 17px; }
+    .cro-pdp .ma-accordions details { padding: 16px 8px; }
+    .cro-pdp .ma-strip {
+      display: block;
+      padding: 12px 0;
+      font-size: 16px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+    }
+    .cro-pdp .ma-strip-track { display: flex; width: max-content; animation: cro-strip-marquee 22s linear infinite; }
+    .cro-pdp .ma-strip:active .ma-strip-track { animation-play-state: paused; }
+    .cro-pdp .ma-strip-set, .cro-pdp .ma-strip-set[aria-hidden] { display: flex; }
+    .cro-pdp .ma-strip-set span { padding-right: 36px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cro-pdp .ma-strip-track { animation: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Drip CRO product",
+  "tag": "section",
+  "class": "section-drip-cro-product",
+  "settings": [
+    {
+      "type": "select",
+      "id": "header_layout",
+      "label": "Header layout",
+      "options": [
+        { "value": "overlay", "label": "Overlay" },
+        { "value": "solid", "label": "Solid" }
+      ],
+      "default": "overlay",
+      "info": "The header overlays the page, so this pads the section by one header height. Use Solid if the header group changes."
+    },
+    { "type": "color", "id": "background", "label": "Background", "default": "#0b090c" },
+    { "type": "header", "content": "Top of the buy column" },
+    { "type": "text", "id": "pill_label", "label": "Pill", "default": "ALL-COURT" },
+    { "type": "text", "id": "rating_value", "label": "Star rating (out of 5)", "default": "4.8" },
+    { "type": "text", "id": "rating_text", "label": "Rating text", "info": "Shown beside the stars. Leave blank to hide the rating.", "default": "4.8/5 · 620 reviews" },
+    { "type": "checkbox", "id": "intro_from_description", "label": "Intro from description", "info": "Uses the product description's first paragraph as the intro.", "default": true },
+    { "type": "richtext", "id": "intro", "label": "Intro", "info": "Used when Intro from description is off." },
+    { "type": "text", "id": "spec_pill", "label": "Spec pill", "info": "Separate items with |. Leave blank to hide.", "default": "Advanced Seam | 48 Hole | High Visibility" },
+    { "type": "header", "content": "Buying" },
+    { "type": "checkbox", "id": "preorders_open", "label": "Orders open", "info": "Off: the add-to-cart button is disabled and shows the message below.", "default": false },
+    { "type": "text", "id": "preorder_closed_message", "label": "Orders closed message", "default": "Preorders Opening Soon" },
+    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons", "default": false },
+    { "type": "text", "id": "assurance_text", "label": "Assurance under the button", "default": "Secure checkout" },
+    { "type": "header", "content": "Accordions" },
+    { "type": "checkbox", "id": "description_accordion", "label": "Rest of description in an accordion", "info": "With Intro from description on, puts the remaining description paragraphs in their own accordion.", "default": false },
+    { "type": "text", "id": "description_heading", "label": "Description accordion heading", "default": "Description" },
+    { "type": "header", "content": "Highlight strip" },
+    { "type": "text", "id": "strip_1", "label": "Highlight 1", "default": "Advanced seam" },
+    { "type": "text", "id": "strip_2", "label": "Highlight 2", "default": "48-hole design" },
+    { "type": "text", "id": "strip_3", "label": "Highlight 3", "default": "True bounce" },
+    { "type": "text", "id": "strip_4", "label": "Highlight 4", "default": "Built to last" },
+    { "type": "color", "id": "strip_background", "label": "Strip background", "default": "#bad60b" },
+    { "type": "color", "id": "strip_text", "label": "Strip text", "default": "#0b090c" }
+  ],
+  "blocks": [
+    {
+      "type": "accordion",
+      "name": "Accordion",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Details" },
+        { "type": "richtext", "id": "content", "label": "Content" }
+      ]
+    }
+  ]
+}
+{% endschema %}
