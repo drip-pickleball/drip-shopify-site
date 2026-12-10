@@ -124,7 +124,7 @@
 
 /* Solid white on the dark ground. The hero and final CTA. */
 .btn-light {
-  --btn-fill: var(--brand-primary);
+  --btn-fill: #fff;
   --btn-label: var(--color-text-on-light);
   --btn-border: var(--brand-primary);
   --btn-fill-hover: var(--brand-accent);
