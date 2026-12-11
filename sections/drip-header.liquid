@@ -754,7 +754,7 @@
       list-style: none;
       opacity: 0;
       visibility: hidden;
-      transform: translateX(-50%) translateY(calc(var(--space-unit) * -1));
+      transform: translateX(-50%) translateY(calc(-15px - var(--space-unit)));
       transition: opacity var(--motion-fast) var(--ease-out),
         transform var(--motion-fast) var(--ease-out),
         visibility var(--motion-fast) var(--ease-out);
@@ -764,7 +764,23 @@
     .drip-header__item--parent:focus-within > .drip-header__submenu {
       opacity: 1;
       visibility: visible;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(-15px);
+    }
+
+    /* Upward notch on the panel's top edge, pointing at the parent link: a
+       square turned 45deg with only its top and left borders drawn, half
+       above the edge, so its lower half hides the panel's top border. */
+    .drip-header__submenu::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 50%;
+      width: 1.2rem;
+      height: 1.2rem;
+      border-block-start: 1px solid var(--color-border);
+      border-inline-start: 1px solid var(--color-border);
+      background-color: var(--color-bg-elevated);
+      transform: translate(-50%, -50%) rotate(45deg);
     }
 
     .drip-header__subgroup {
