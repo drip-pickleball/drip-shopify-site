@@ -353,6 +353,9 @@
           {%- if section.settings.range_text != blank -%}
             <p class="mint-lead">{{ section.settings.range_text | newline_to_br }}</p>
           {%- endif -%}
+          <div class="mint-tagline">
+            {%- render 'svg-icons', icon: 'for-the-love-of-the-game', class: 'mint-tagline__svg' -%}
+          </div>
         </div>
       </div>
     </section>
@@ -653,6 +656,20 @@
     color: var(--mint-ink-muted);
     font-size: var(--text-lead);
     line-height: var(--leading-body);
+  }
+
+  /* "For the love of the game" — sits under the lead paragraph, in the same
+     colour as the Mint Sport wordmark above it. 350px, shrinks on mobile. */
+  .mint-tagline {
+    margin-top: var(--space-md);
+    color: var(--mint-ink);
+  }
+
+  .mint-tagline__svg {
+    display: block;
+    width: 350px;
+    max-width: 100%;
+    height: auto;
   }
 
   .mint-rte {
