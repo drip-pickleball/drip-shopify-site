@@ -238,7 +238,7 @@
   --btn-height: 4.4rem; /* 44px */
   --btn-pad-x: 2.8rem;  /* 28px */
   --btn-font-size: var(--text-xs);
-  --btn-tracking: var(--tracking-label);
+  --btn-tracking: calc(0.12em * 0.7); /* buttons keep 70% of the old label tracking */
   --btn-border-width: 1px; /* a hairline is a hairline — stays px */
   --btn-radius: 1.1rem; /* 11px. Deliberately NOT --radius-sm: buttons are the
                            one component in this design with a soft corner. */
@@ -409,4 +409,38 @@ html body .u-hero-supporting {
 /* Subscriptions page H1: full width, no measure cap. */
 html body .fsub-h1.u-hero-heading {
   max-width: none;
+}
+
+/* ==========================================================================
+   NO LETTER-SPACING SITEWIDE — by request. Overrides every tracking value in
+   the theme (tokens, Dawn's hard-coded rem values, section styles) with one
+   rule, so nothing has to be hunted down file by file.
+
+   Buttons are the one exception: they keep 70% of the tracking they had.
+   Their children inherit it (Dawn wraps some button labels in a <span>).
+   ========================================================================== */
+html body *,
+html body *::before,
+html body *::after {
+  letter-spacing: 0 !important;
+}
+
+html body :is(.btn, .dnews__submit) {
+  letter-spacing: var(--btn-tracking) !important;
+}
+
+html body :is(.button, .shopify-challenge__button, .customer button, .shopify-payment-button__button) {
+  letter-spacing: 0.07rem !important; /* was 0.1rem */
+}
+
+html body .shopify-payment-button__button--unbranded {
+  letter-spacing: 0.049rem !important; /* was 0.07rem */
+}
+
+html body .massy-registration-form-wrapper .massy-button-form button {
+  letter-spacing: 0.126em !important; /* was 0.18em */
+}
+
+html body :is(.btn, .dnews__submit, .button, .shopify-challenge__button, .customer button, .shopify-payment-button__button, .massy-registration-form-wrapper .massy-button-form button) * {
+  letter-spacing: inherit !important;
 }
