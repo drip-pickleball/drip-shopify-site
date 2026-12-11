@@ -6,6 +6,12 @@
 {%- endcomment -%}
 {%- liquid
   assign base = page_title | strip
+  # The homepage's title is the store name until a homepage title is set in
+  # Online Store > Preferences. While the store is still named "My Store",
+  # show the brand instead.
+  if base == shop.name
+    assign base = 'Drip Pickleball'
+  endif
   assign lead = base | slice: 0, 4 | downcase
   if lead == 'drip'
     assign t = base
