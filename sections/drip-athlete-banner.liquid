@@ -47,7 +47,7 @@
   style="
     --ab-bg: {{ section.settings.background }};
     --ab-pad: {{ section.settings.padding_block }}px;
-    --ab-band-h: {{ section.settings.min_height }}px;
+    --ab-band-h: 350px;
     --ab-media-h-mobile: {{ section.settings.mobile_media_height }}px;
     --ab-focal-x: {{ section.settings.focus_x_mobile }}%;
   "
@@ -189,7 +189,7 @@
   .athlete-banner__body {
     max-width: 34ch;
     margin: var(--space-xs) 0 0;
-    color: var(--color-text-muted);
+    color: #fff;
     font-size: var(--text-body);
     line-height: var(--leading-body);
   }
@@ -270,7 +270,7 @@
 
       display: flex;
       align-items: center;
-      min-height: clamp(38rem, 39vw, var(--ab-band-h, 50rem));
+      min-height: var(--ab-band-h);
       padding-block-end: 0;
     }
 
