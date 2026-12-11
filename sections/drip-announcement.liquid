@@ -121,12 +121,19 @@
     gap: var(--space-2xs);
     margin: 0;
     color: inherit;
-    font-family: var(--font-body);
+    font-family: var(--font-heading);
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: var(--tracking-label);
+    font-style: normal;
+    letter-spacing: 0;
     text-align: center;
     text-transform: uppercase;
+  }
+
+  @media screen and (min-width: 990px) {
+    .announce__text {
+      font-size: 1.5rem;
+    }
   }
 
   .announce__text--link {
