@@ -681,3 +681,10 @@
     min-height: 0;
   }
 }
+
+/* Space under the "Engineered perfection" banner above the product grid. */
+@media screen and (min-width: 990px) {
+  .template-collection .cta-banner {
+    margin-bottom: 2rem;
+  }
+}
