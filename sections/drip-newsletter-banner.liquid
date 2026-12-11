@@ -1,0 +1,440 @@
+{%- comment -%}
+  DRIP newsletter banner — "Be the first to know about special offers".
+
+  Ported from the Mint Sport theme's newsletter-banner (mint-sport-dwell) and
+  restyled onto DRIP's tokens: Montserrat Black Italic heading, lime submit,
+  the site's 11px button corner on the field and button, and the big faded
+  pickleball tucked into the card's corner, tinted lime instead of grey.
+
+  Lives in the footer group, above the footer, so it shows on every page.
+
+  THE FORM: assets/drip-signup.js. With a Klaviyo public key and list ID in the
+  settings it subscribes the address to that list. With either blank it is a
+  placeholder: it checks the address and shows the thank-you, but saves nothing.
+
+  The offer line only mentions a discount when "Discount percentage" is above
+  0, so the banner never promises a code that does not exist.
+{%- endcomment -%}
+
+{%- liquid
+  assign offer = section.settings.offer_percent
+  if offer > 0
+    assign offer_str = offer | append: ''
+    assign offer_text = section.settings.offer_text | replace: '[percent]', offer_str
+    assign placeholder = section.settings.placeholder_offer | replace: '[percent]', offer_str
+  else
+    assign offer_text = section.settings.text
+    assign placeholder = section.settings.placeholder
+  endif
+-%}
+
+<script src="{{ 'drip-signup.js' | asset_url }}" defer="defer"></script>
+
+<div
+  class="dnews"
+  style="
+    --dnews-bg: {{ section.settings.background }};
+    --dnews-radius: {{ section.settings.card_radius }}px;
+  "
+>
+  <div class="dnews__card">
+    <div class="dnews__ball" aria-hidden="true">
+      <svg viewBox="0 0 1200 1200" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <path d="m1096.8 390c-116.4-274.8-433.2-403.2-708-286.8-273.6 117.6-402 434.4-285.6 708 116.4 274.8 433.2 402 708 285.6 274.8-116.4 403.2-433.2 285.6-706.8zm-939.6 82.801c-12 43.199-30 74.398-42 72-12-3.6016-12-40.801 0-82.801 12-43.199 30-74.398 42-72 12 3.6016 12 40.801 0 82.801zm109.2 126c33.602-14.398 74.398 9.6016 93.602 52.801 18 43.199 6 90-26.398 103.2-33.602 14.398-74.398-9.6016-93.602-52.801-19.199-42-7.1992-88.801 26.398-103.2zm120 405.6c-13.199 16.801-52.801 9.6016-88.801-16.801-36-26.398-54-62.398-40.801-80.398s52.801-9.6016 88.801 16.801c36.004 27.602 54.004 63.602 40.801 80.398zm18-638.4c-37.199 25.199-84 20.398-104.4-9.6016s-6-74.398 32.398-99.602c37.199-25.199 84-20.398 104.4 9.6016 20.402 31.203 6.0039 75.602-32.398 99.602zm84-230.4c-2.3984-18 32.398-36 76.801-40.801 44.398-4.8008 81.602 6 82.801 22.801 2.3984 18-32.398 36-76.801 40.801-44.398 4.7969-81.598-4.8008-82.801-22.801zm68.402 340.8c42-18 90 1.1992 106.8 43.199 18 42-1.1992 90-43.199 106.8-42 18-90-1.1992-106.8-43.199-16.801-40.801 2.3984-88.801 43.199-106.8zm-48 399.6c-3.6016-38.398 31.199-74.398 79.199-79.199s90 22.801 93.602 61.199c3.6016 38.398-31.199 74.398-79.199 79.199-48.004 4.8008-90.004-21.598-93.602-61.199zm145.2 223.2c-44.398 4.8008-80.398 2.3984-81.602-6-1.1992-8.3984 33.602-18 78-22.801 44.398-4.8008 80.398-2.3984 81.602 6 0 8.4023-34.801 18-78 22.801zm81.602-753.6c-39.602-20.398-58.801-62.398-43.199-93.602 15.602-31.199 61.199-40.801 100.8-21.602 39.602 20.398 58.801 62.398 43.199 93.602-15.602 31.199-61.203 40.801-100.8 21.602zm172.8 572.4c-32.398 30-73.199 40.801-88.801 22.801-16.801-18-3.6016-56.398 30-87.602 32.398-30 73.199-40.801 88.801-22.801 16.801 19.203 3.6016 57.602-30 87.602zm49.203-267.6c-18 39.602-58.801 60-91.199 45.602-32.398-14.398-44.398-58.801-26.398-98.398 18-39.602 58.801-60 91.199-45.602s44.398 58.801 26.398 98.398zm75.598-176.4c-20.398 8.3984-50.398-18-68.398-58.801s-15.602-81.602 4.8008-90c20.398-8.3984 50.398 18 68.398 58.801 16.801 40.801 14.398 81.602-4.8008 90zm45.602 290.4c-8.3984-1.1992-8.3984-38.398-1.1992-81.602 7.1992-43.199 20.398-78 28.801-76.801 8.3984 1.1992 8.3984 38.398 1.1992 81.602-8.4023 44.402-20.402 78.004-28.801 76.801z" fill="currentColor"/>
+      </svg>
+    </div>
+
+    {%- if section.settings.heading != blank -%}
+      <h2 class="dnews__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    <drip-signup
+      class="dnews__signup"
+      data-klaviyo-public-key="{{ section.settings.klaviyo_public_key | strip | escape }}"
+      data-klaviyo-list-id="{{ section.settings.klaviyo_list_id | strip | escape }}"
+      data-source="{{ section.settings.source | escape }}"
+    >
+      <form novalidate>
+        {%- if offer_text != blank -%}
+          <p class="dnews__text">{{ offer_text | escape }}</p>
+        {%- endif -%}
+
+        <label for="DnewsEmail-{{ section.id }}" class="visually-hidden">Email address</label>
+        <div class="dnews__field">
+          <input
+            id="DnewsEmail-{{ section.id }}"
+            class="dnews__input"
+            type="email"
+            name="email"
+            inputmode="email"
+            autocomplete="email"
+            placeholder="{{ placeholder | escape }}"
+            maxlength="254"
+            required
+            aria-describedby="DnewsStatus-{{ section.id }}"
+          >
+          <button type="submit" class="dnews__submit">{{ section.settings.button_label | escape }}</button>
+        </div>
+
+        <div class="dnews__honeypot" aria-hidden="true">
+          <label>
+            Website
+            <input type="text" name="website" tabindex="-1" autocomplete="off">
+          </label>
+        </div>
+
+        <p id="DnewsStatus-{{ section.id }}" class="dnews__status" data-status aria-live="polite"></p>
+
+        {%- if section.settings.fine_print != blank -%}
+          <p class="dnews__fine-print">{{ section.settings.fine_print | escape }}</p>
+        {%- endif -%}
+      </form>
+
+      <div class="dnews__success" data-success tabindex="-1" hidden>
+        <p class="dnews__text">
+          {{ section.settings.success_text | escape }}
+          <span class="dnews__email" data-success-email></span>
+        </p>
+        {%- if section.settings.success_fine_print != blank -%}
+          <p class="dnews__fine-print">{{ section.settings.success_fine_print | escape }}</p>
+        {%- endif -%}
+      </div>
+    </drip-signup>
+  </div>
+</div>
+
+<style>
+  .dnews {
+    padding: var(--space-sm) var(--space-xs);
+    background-color: var(--dnews-bg, var(--color-bg));
+  }
+
+  .dnews__card {
+    position: relative;
+    overflow: hidden;
+    max-width: 102.4rem;
+    margin-inline: auto;
+    padding: var(--space-lg) var(--space-sm);
+    border-radius: var(--dnews-radius, 24px);
+    background: linear-gradient(180deg, var(--color-bg-alt), var(--color-bg-elevated));
+    box-shadow:
+      0 0 0 1px var(--color-border),
+      0 25px 50px -12px rgb(0 0 0 / 0.5);
+    color: var(--color-text);
+    text-align: center;
+  }
+
+  /* Lime rule across the top of the card — the accent line used under
+     taglines elsewhere, scaled to the card. */
+  .dnews__card::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto 50%;
+    width: var(--rule-width);
+    height: var(--rule-thickness);
+    background-color: var(--brand-accent);
+    transform: translateX(-50%);
+  }
+
+  .dnews__ball {
+    position: absolute;
+    right: -5.6rem;
+    bottom: -6.4rem;
+    width: 24rem;
+    height: 24rem;
+    color: color-mix(in srgb, var(--brand-accent) 12%, var(--color-bg-elevated));
+    pointer-events: none;
+  }
+
+  .dnews__ball svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  html body .dnews__heading {
+    position: relative;
+    max-width: 60rem;
+    margin: 0 auto;
+    color: #fff;
+    font-family: var(--font-heading);
+    font-size: 2.6rem;
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: normal;
+    line-height: var(--leading-heading);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .dnews__signup {
+    position: relative;
+    display: block;
+    max-width: 48rem;
+    margin: var(--space-xs) auto 0;
+  }
+
+  .dnews__text {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-body);
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+  }
+
+  .dnews__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-block-start: var(--space-md);
+  }
+
+  .dnews__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--btn-height);
+    padding: 0 var(--space-sm);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--btn-radius);
+    background-color: #fff;
+    color: var(--ground);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    text-align: left;
+  }
+
+  .dnews__input::placeholder {
+    color: #6b6b6b;
+  }
+
+  .dnews__input:focus-visible,
+  .dnews__submit:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .dnews__submit {
+    flex-shrink: 0;
+    height: var(--btn-height);
+    padding: 0 var(--btn-pad-x);
+    border: 1px solid var(--brand-accent);
+    border-radius: var(--btn-radius);
+    background-color: var(--brand-accent);
+    color: var(--color-text-on-light);
+    font-family: var(--font-body);
+    font-size: var(--btn-font-size);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--btn-tracking);
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .dnews__submit:hover {
+      border-color: #fff;
+      background-color: #fff;
+    }
+  }
+
+  .dnews__submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .dnews__honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .dnews__status {
+    margin: 0;
+    color: #ff8a8a;
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+
+  .dnews__status:not(:empty) {
+    margin-block-start: var(--space-2xs);
+  }
+
+  .dnews__fine-print {
+    margin: var(--space-xs) 0 0;
+    color: var(--color-text-faint);
+    font-size: 1.2rem;
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+  }
+
+  .dnews__success:focus {
+    outline: none;
+  }
+
+  .dnews__email {
+    color: var(--brand-accent);
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  @media screen and (min-width: 750px) {
+    .dnews {
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .dnews__card {
+      padding: 5.6rem var(--space-md);
+    }
+
+    .dnews__ball {
+      right: -8rem;
+      bottom: -9.6rem;
+      width: 34rem;
+      height: 34rem;
+    }
+
+    html body .dnews__heading {
+      font-size: 3.2rem;
+    }
+
+    .dnews__field {
+      flex-direction: row;
+      gap: var(--space-2xs);
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "DRIP newsletter banner",
+  "tag": "section",
+  "class": "drip-newsletter-banner-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Be the first to know about special offers"
+    },
+    {
+      "type": "range",
+      "id": "offer_percent",
+      "label": "Discount percentage",
+      "info": "0 = no discount. Above 0, the offer text and placeholder below are used instead. Must match the code Klaviyo sends.",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text (no discount)",
+      "default": "New drops, restocks and members-only deals. Straight to your inbox."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Placeholder (no discount)",
+      "default": "Enter your email"
+    },
+    {
+      "type": "textarea",
+      "id": "offer_text",
+      "label": "Text (with discount)",
+      "info": "[percent] becomes the discount percentage.",
+      "default": "Start strong. Take [percent]% off your first order when you sign up."
+    },
+    {
+      "type": "text",
+      "id": "placeholder_offer",
+      "label": "Placeholder (with discount)",
+      "default": "Enter your email for [percent]% off"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Sign me up!"
+    },
+    {
+      "type": "textarea",
+      "id": "fine_print",
+      "label": "Fine print",
+      "default": "By signing up you agree to receive marketing emails from DRIP Pickleball. Unsubscribe any time."
+    },
+    {
+      "type": "text",
+      "id": "success_text",
+      "label": "Success message",
+      "info": "The address they entered follows it.",
+      "default": "Thanks! You're on the list:"
+    },
+    {
+      "type": "text",
+      "id": "success_fine_print",
+      "label": "Success fine print",
+      "default": "Keep an eye on your inbox. Nothing there? Check your spam folder."
+    },
+    {
+      "type": "header",
+      "content": "Klaviyo"
+    },
+    {
+      "type": "paragraph",
+      "content": "Until both fields are filled in, the form is a placeholder: it shows the success message but saves nothing."
+    },
+    {
+      "type": "text",
+      "id": "klaviyo_public_key",
+      "label": "Klaviyo public API key",
+      "info": "The 6-character site ID from Klaviyo > Settings > API keys."
+    },
+    {
+      "type": "text",
+      "id": "klaviyo_list_id",
+      "label": "Klaviyo list ID",
+      "info": "Sign-ups are added to this list."
+    },
+    {
+      "type": "text",
+      "id": "source",
+      "label": "Source label",
+      "info": "Saved with each sign-up in Klaviyo, to tell forms apart.",
+      "default": "Footer banner"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "DRIP newsletter banner"
+    }
+  ]
+}
+{% endschema %}

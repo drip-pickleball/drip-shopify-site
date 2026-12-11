@@ -81,9 +81,14 @@
         "background": "#000000",
         "padding_block": 64
       }
+    },
+    "newsletter_banner": {
+      "type": "drip-newsletter-banner",
+      "settings": {}
     }
   },
   "order": [
+    "newsletter_banner",
     "footer"
   ]
 }
