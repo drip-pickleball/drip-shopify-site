@@ -236,7 +236,7 @@
                 {%- endif -%}
 
                 <a class="drip-drawer__secondary" href="{{ routes.cart_url }}">
-                  {% render 'icon-bag' %}
+                  {% render 'icon-navbar-cart' %}
                   {{ 'templates.cart.cart' | t }} ({{ cart.item_count }})
                 </a>
               </div>
@@ -479,9 +479,58 @@
     stroke-linejoin: round;
   }
 
-  .drip-cart__count {
+  /* Mint Sport navbar glyphs: solid, so sized by height and left to keep
+     their own proportions. */
+  .drip-navicon {
+    display: block;
+    width: auto;
+    height: var(--header-icon-size);
+    flex: none;
+  }
+
+  /* Cart count badge, as on Mint Sport: 16px circle off the icon's top-right
+     corner, in DRIP green with dark text, and a 2px ring masked out of the
+     icon behind it so the two never touch. */
+  .drip-cart__icon {
+    --badge-size: 16px;
+    --badge-top: -9px;
+    --badge-right: -7px;
+
+    position: relative;
+    display: block;
+  }
+
+  .drip-cart__badge {
+    position: absolute;
+    top: var(--badge-top);
+    right: var(--badge-right);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--badge-size);
+    height: var(--badge-size);
+    padding-inline: 0.3rem;
+    border-radius: calc(var(--badge-size) / 2);
+    background-color: var(--brand-accent);
+    color: #000;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
+    line-height: 1;
+    text-shadow: none;
+  }
+
+  .drip-cart__icon--has-items .drip-navicon {
+    mask: radial-gradient(
+      calc(var(--badge-size) + 2px)
+        at calc(100% - var(--badge-right) - var(--badge-size) / 2)
+        calc(var(--badge-top) + var(--badge-size) / 2),
+      transparent 45.45%,
+      #fff 45.45%,
+      #fff 100%
+    );
   }
 
   /* Account and cart are hidden on mobile in the mockup — both live in the
@@ -717,8 +766,8 @@
     .drip-header__nav {
       display: block;
       align-self: stretch;
-      margin-left: auto;
-      margin-right: calc(var(--header-nav-gap) / 2);
+      margin-right: auto;
+      margin-left: calc(var(--header-nav-gap) / 2);
     }
 
     .drip-header__menu {

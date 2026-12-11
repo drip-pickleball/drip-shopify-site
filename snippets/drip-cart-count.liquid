@@ -1,5 +1,5 @@
 {%- comment -%}
-  Cart icon + count.
+  Cart icon + count badge.
 
   Rendered from TWO places and they must stay identical:
     1. sections/drip-header.liquid  — the initial page render
@@ -11,13 +11,19 @@
   the header would silently change appearance the first time someone added an
   item to their cart.
 
-  The mockup shows the count even when the cart is empty ("0"), which is why
-  this does not follow Dawn's `{% if cart != empty %}` guard.
+  Badge as on Mint Sport: a small circle off the icon's top-right corner,
+  shown only when the cart has items, with a ring cut out of the icon behind
+  it. DRIP green instead of Mint red. Styles live in drip-header.liquid.
 {%- endcomment -%}
 
-{%- render 'icon-bag' -%}
-
-<span class="drip-cart__count" aria-hidden="true">{{ cart.item_count }}</span>
+<span class="drip-cart__icon{% if cart.item_count > 0 %} drip-cart__icon--has-items{% endif %}">
+  {%- render 'icon-navbar-cart' -%}
+  {%- if cart.item_count > 0 -%}
+    <span class="drip-cart__badge" aria-hidden="true">
+      {%- if cart.item_count > 99 -%}99+{%- else -%}{{ cart.item_count }}{%- endif -%}
+    </span>
+  {%- endif -%}
+</span>
 
 <span class="visually-hidden">
   {{- 'sections.header.cart_count' | t: count: cart.item_count -}}
