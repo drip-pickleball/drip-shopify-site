@@ -283,6 +283,24 @@
       max-width: 100%;
     }
   }
+
+  /* Homepage, desktop: a 350px band. 24px padding top and bottom, the tech
+     image capped at 300px tall (keeps its ratio), and the copy pulled
+     tighter. The product pages that use this section keep their own sizing. */
+  @media screen and (min-width: 990px) {
+    .template-index .science-split {
+      padding-block: 2.4rem;
+    }
+
+    .template-index .science-split__copy {
+      gap: var(--space-xs);
+    }
+
+    .template-index .science-split__image {
+      width: auto;
+      max-height: 30rem;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
