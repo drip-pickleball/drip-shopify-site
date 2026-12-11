@@ -405,3 +405,8 @@ html body .u-hero-supporting {
     font-size: var(--text-h2);
   }
 }
+
+/* Subscriptions page H1: full width, no measure cap. */
+html body .fsub-h1.u-hero-heading {
+  max-width: none;
+}
