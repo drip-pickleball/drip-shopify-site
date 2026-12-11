@@ -12,7 +12,7 @@
   toggle.
 
   THE CARD IS THE POINT
-  The homepage card lists "Potential retail revenue: $219.84" as a third
+  The homepage card lists "Potential retail revenue: $219.60" as a third
   feature line and leaves the reader to do the subtraction. Here the card
   carries a ledger — retail value, plan cost, what is left over — and a
   coverage bar, because the whole page exists to make that one number legible.
@@ -28,7 +28,7 @@
   price field — the entered symbol is the thing that is wrong, and it is the
   field the merchant controls. Nothing here invents a currency.
 
-  MSRP: $9.99 per 4-pack, $19.99 per 10-pack. Not a setting — it is inferred
+  MSRP: $9.99 per 3-pack, $19.95 per 10-pack. Not a setting — it is inferred
   from the homepage figures, which reconcile to the cent at those two prices
   across all three tiers. Since the pro-shop band was removed it is stated in
   exactly two places, both editable: the plans footnote and the third FAQ
@@ -1526,7 +1526,7 @@
       "id": "plans_footnote",
       "label": "Footnote",
       "info": "Where the MSRP assumption behind every card is stated. Edit here if MSRP changes.",
-      "default": "Retail value is calculated at MSRP: $9.99 per 4-pack and $19.99 per 10-pack. What you actually take depends on your own shelf price and how much of the allocation you sell through."
+      "default": "Retail value is calculated at MSRP: $9.99 per 3-pack and $19.95 per 10-pack. What you actually take depends on your own shelf price and how much of the allocation you sell through."
     },
     {
       "type": "text",
@@ -1759,7 +1759,7 @@
           "id": "price",
           "label": "Plan price",
           "info": "Include the currency symbol, e.g. $199.95. The number is also read back out to calculate the offset.",
-          "default": "$199.95"
+          "default": "$177.70"
         },
         {
           "type": "text",
@@ -1797,13 +1797,13 @@
           "type": "text",
           "id": "retail_units",
           "label": "Pro shop balls",
-          "default": "100 balls"
+          "default": "90 balls"
         },
         {
           "type": "textarea",
           "id": "pack_note",
           "label": "Pack breakdown",
-          "default": "10 × 4-packs\n6 × 10-packs",
+          "default": "10 × 3-packs\n6 × 10-packs",
           "info": "One pack format per line. Each line renders as a checked bullet."
         },
         {
@@ -1811,7 +1811,7 @@
           "id": "retail_value",
           "label": "Retail value at MSRP",
           "info": "Total shelf value of the retail allocation. Coverage percentage and surplus are calculated from this and the plan price — leave blank to hide the ledger on this card.",
-          "default": "$219.84"
+          "default": "$219.60"
         },
         {
           "type": "header",
@@ -1883,7 +1883,7 @@
           "type": "step",
           "settings": {
             "title": "The rest goes on the shelf",
-            "text": "Retail-ready 4-packs and 10-packs, sealed and barcoded. Nothing to count, label or repackage."
+            "text": "Retail-ready 3-packs and 10-packs, sealed and barcoded. Nothing to count, label or repackage."
           }
         },
         {
@@ -1898,14 +1898,14 @@
           "settings": {
             "tier_name": "Bronze",
             "tier_tone": "bronze",
-            "price": "$199.95",
+            "price": "$177.70",
             "price_suffix": "/quarter",
             "description": "For smaller facilities getting started.",
             "court_value": "50 balls",
             "court_note": "Open play, clinics and league nights.",
-            "retail_units": "100 balls",
-            "pack_note": "10 × 4-packs\n6 × 10-packs",
-            "retail_value": "$219.84",
+            "retail_units": "90 balls",
+            "pack_note": "10 × 3-packs\n6 × 10-packs",
+            "retail_value": "$219.60",
             "featured": false
           }
         },
@@ -1914,14 +1914,14 @@
           "settings": {
             "tier_name": "Silver",
             "tier_tone": "silver",
-            "price": "$329.95",
+            "price": "$306.85",
             "price_suffix": "/quarter",
             "description": "For active facilities with steady demand.",
             "court_value": "100 balls",
             "court_note": "Open play, clinics, leagues and socials.",
-            "retail_units": "160 balls",
-            "pack_note": "15 × 4-packs\n10 × 10-packs",
-            "retail_value": "$349.75",
+            "retail_units": "145 balls",
+            "pack_note": "15 × 3-packs\n10 × 10-packs",
+            "retail_value": "$349.35",
             "featured": true,
             "featured_label": "Most popular"
           }
@@ -1931,14 +1931,14 @@
           "settings": {
             "tier_name": "Gold",
             "tier_tone": "gold",
-            "price": "$849.95",
+            "price": "$837.70",
             "price_suffix": "/quarter",
             "description": "For busy clubs and high-volume venues.",
             "court_value": "300 balls",
             "court_note": "Open play, leagues, clinics and tournament use.",
-            "retail_units": "420 balls",
-            "pack_note": "30 × 4-packs\n30 × 10-packs",
-            "retail_value": "$899.40",
+            "retail_units": "390 balls",
+            "pack_note": "30 × 3-packs\n30 × 10-packs",
+            "retail_value": "$898.20",
             "featured": false
           }
         },
@@ -1953,14 +1953,14 @@
           "type": "faq",
           "settings": {
             "question": "What is the difference between the two allocations?",
-            "answer": "<p>Court balls are loose facility stock, meant for open play, clinics and league nights. The retail allocation arrives in sealed 4-packs and 10-packs, packaged for resale in your pro shop.</p>"
+            "answer": "<p>Court balls are loose facility stock, meant for open play, clinics and league nights. The retail allocation arrives in sealed 3-packs and 10-packs, packaged for resale in your pro shop.</p>"
           }
         },
         {
           "type": "faq",
           "settings": {
             "question": "How is the retail value on each plan calculated?",
-            "answer": "<p>At MSRP — $9.99 per 4-pack and $19.99 per 10-pack — multiplied by the packs in that plan. It assumes you sell the full retail allocation. Sell less and you cover less; price above MSRP and you cover more.</p>"
+            "answer": "<p>At MSRP — $9.99 per 3-pack and $19.95 per 10-pack — multiplied by the packs in that plan. It assumes you sell the full retail allocation. Sell less and you cover less; price above MSRP and you cover more.</p>"
           }
         },
         {
