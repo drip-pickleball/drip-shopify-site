@@ -75,7 +75,7 @@
             {%- if post.id == current_id -%}{%- continue -%}{%- endif -%}
             {%- if shown >= limit -%}{%- break -%}{%- endif -%}
             {%- assign shown = shown | plus: 1 -%}
-            <li class="col-4">
+            <li class="col-3">
               {% render 'drip-article-card',
                 article: post,
                 show_date: section.settings.show_date,
@@ -87,7 +87,7 @@
           {%- endfor -%}
         {%- else -%}
           {%- for i in (1..limit) -%}
-            <li class="col-4">
+            <li class="col-3">
               {% render 'drip-article-card',
                 article: blank,
                 show_date: section.settings.show_date,
@@ -147,7 +147,7 @@
       "type": "range",
       "id": "post_limit",
       "min": 1,
-      "max": 3,
+      "max": 4,
       "step": 1,
       "label": "Posts to show",
       "default": 3
