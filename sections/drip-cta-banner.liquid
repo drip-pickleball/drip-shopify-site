@@ -203,6 +203,18 @@
       font-size: var(--text-h4);
     }
   }
+
+  /* Homepage only: the band is 350px on desktop. The section is shared with
+     the collection and product pages, which keep their own height. */
+  @media screen and (min-width: 990px) {
+    .template-index .cta-banner {
+      min-height: 350px;
+    }
+
+    .template-index .cta-banner__inner {
+      padding-block: var(--space-md);
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}

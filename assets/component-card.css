@@ -621,3 +621,11 @@
     clip-path: polygon(var(--shape--blob-5));
   }
 }
+
+/* Homepage card price, desktop: 2rem / 600. */
+@media screen and (min-width: 990px) {
+  .template-index .card-information .price {
+    font-size: 2rem;
+    font-weight: 600;
+  }
+}

@@ -677,3 +677,11 @@
     margin-bottom: 2rem;
   }
 }
+
+/* Collection card price, desktop: 2rem / 600. */
+@media screen and (min-width: 990px) {
+  .template-collection .drip-pcard__price {
+    font-size: 2rem;
+    font-weight: 600;
+  }
+}
