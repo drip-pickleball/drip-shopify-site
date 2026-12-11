@@ -519,9 +519,8 @@
   font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0;
   line-height: var(--leading-heading);
-  text-transform: uppercase;
   text-wrap: balance;
 
   /* Two lines are RESERVED whether or not they are used. Between 750 and 989 a
