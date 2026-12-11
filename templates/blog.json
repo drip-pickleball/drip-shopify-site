@@ -10,15 +10,21 @@
 {
   "sections": {
     "main": {
-      "type": "main-blog",
+      "type": "drip-main-blog",
       "settings": {
-        "layout": "collage",
-        "show_image": true,
-        "image_height": "medium",
+        "eyebrow": "The DRIP blog",
+        "heading": "",
+        "body": "",
+        "feature_latest": true,
         "show_date": true,
-        "show_author": false,
-        "padding_top": 36,
-        "padding_bottom": 36
+        "show_reading": true,
+        "read_label": "Read article",
+        "empty_heading": "First posts are on the way.",
+        "empty_body": "Training notes, gear talk and stories from the courts. Check back soon.",
+        "empty_cta_label": "Shop Drip",
+        "empty_cta_link": "shopify://collections/pickleballs",
+        "background": "#000000",
+        "padding_block": 96
       }
     }
   },

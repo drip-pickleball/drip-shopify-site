@@ -1,0 +1,90 @@
+{%- comment -%}
+  DRIP article card. Styles live in assets/drip-blog.css — the section that
+  renders this loads that file once.
+
+  Accepts:
+  - article:       {Object} the article. Blank renders a placeholder card (theme editor only).
+  - featured:      {Boolean} wide image-beside-text layout (blog page lead post)
+  - show_date:     {Boolean} default true
+  - show_reading:  {Boolean} estimated reading time, default true
+  - show_excerpt:  {Boolean} default true
+  - read_label:    {String}  "Read article" link label
+  - heading_tag:   {String}  h2 / h3, default h3
+  - sizes:         {String}  image sizes attribute
+  - lazy:          {Boolean} default true
+
+  Reading time is words / 200, at least one minute. The excerpt falls back to
+  the opening of the article when no excerpt was written.
+{%- endcomment -%}
+
+{%- liquid
+  assign tag = heading_tag | default: 'h3'
+  assign label = read_label | default: 'Read article'
+  assign img_sizes = sizes | default: '(min-width: 990px) 400px, (min-width: 750px) 33vw, 82vw'
+  assign loading = 'lazy'
+  if lazy == false
+    assign loading = 'eager'
+  endif
+-%}
+
+<article class="dblog-card{% if featured %} dblog-card--featured{% endif %}">
+  <figure class="dblog-card__media">
+    {%- if article.image != blank -%}
+      {{
+        article.image
+        | image_url: width: 1600
+        | image_tag:
+          loading: loading,
+          widths: '400, 600, 800, 1000, 1200, 1600',
+          sizes: img_sizes,
+          alt: article.image.alt
+      }}
+    {%- else -%}
+      {{ 'image' | placeholder_svg_tag }}
+    {%- endif -%}
+  </figure>
+
+  <div class="dblog-card__content">
+    {%- if show_date != false or show_reading != false -%}
+      <p class="dblog-meta">
+        {%- if article != blank -%}
+          {%- if show_date != false -%}
+            <span>{{ article.published_at | time_tag: format: 'date' }}</span>
+          {%- endif -%}
+          {%- if show_reading != false -%}
+            {%- assign words = article.content | strip_html | split: ' ' | size -%}
+            {%- assign minutes = words | divided_by: 200 | at_least: 1 -%}
+            <span>{{ minutes }} min read</span>
+          {%- endif -%}
+        {%- else -%}
+          <span>Coming soon</span>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    <{{ tag }} class="dblog-card__title">
+      {%- if article != blank -%}
+        <a class="dblog-card__link" href="{{ article.url }}">{{ article.title | escape }}</a>
+      {%- else -%}
+        Your first post title goes here
+      {%- endif -%}
+    </{{ tag }}>
+
+    {%- if show_excerpt != false -%}
+      {%- if article != blank -%}
+        {%- if article.excerpt != blank -%}
+          <p class="dblog-card__excerpt">{{ article.excerpt | strip_html | truncatewords: 40 }}</p>
+        {%- elsif article.content != blank -%}
+          <p class="dblog-card__excerpt">{{ article.content | strip_html | truncatewords: 40 }}</p>
+        {%- endif -%}
+      {%- else -%}
+        <p class="dblog-card__excerpt">Publish a post in Online Store &gt; Blog posts and it replaces this sample card.</p>
+      {%- endif -%}
+    {%- endif -%}
+
+    <span class="dblog-card__more" aria-hidden="true">
+      {{- label | escape -}}
+      {% render 'icon-arrow-right' %}
+    </span>
+  </div>
+</article>

@@ -1,0 +1,239 @@
+{%- comment -%}
+  DRIP blog cards — homepage band, also the "Keep reading" row on articles.
+
+  Intro on the left, "View all" on the right (stacked on mobile), then up to
+  three cards in .drip-grid columns. On mobile the cards become a swipeable
+  row with the next one peeking in (drip-blog.css).
+
+  EMPTY BLOG: on the live store the section renders nothing until the blog
+  has a post, so it can sit on the homepage before the first article is
+  written. In the theme editor it shows sample cards instead, so there is
+  something to style.
+
+  On an article page the current article is skipped, so "Keep reading" never
+  recommends the page you are on. Blog: the picked one, else the blog of the
+  page being viewed, else the "news" blog.
+{%- endcomment -%}
+
+{%- liquid
+  assign source = section.settings.blog
+  if source == blank and blog != blank
+    assign source = blog
+  endif
+  if source == blank
+    assign source = blogs.news
+  endif
+
+  assign limit = section.settings.post_limit
+  assign current_id = article.id | default: 0
+  assign shown = 0
+  assign has_posts = false
+  if source != blank and source.articles_count > 0
+    assign has_posts = true
+    if current_id != 0 and source.articles_count == 1
+      assign has_posts = false
+    endif
+  endif
+-%}
+
+{%- if has_posts or request.design_mode -%}
+  {{ 'drip-blog.css' | asset_url | stylesheet_tag }}
+
+  <section
+    class="dblog-band"
+    style="
+      --dblog-bg: {{ section.settings.background }};
+      --dblog-pad-block: {{ section.settings.padding_block }}px;
+    "
+    aria-labelledby="DblogHeading-{{ section.id }}"
+  >
+    <div class="drip-container">
+      <div class="dblog-band__intro">
+        <div>
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="dblog-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          <h2 id="DblogHeading-{{ section.id }}" class="dblog-heading">
+            {{- section.settings.heading | default: source.title | escape -}}
+          </h2>
+          {%- if section.settings.body != blank -%}
+            <div class="dblog-body">{{ section.settings.body }}</div>
+          {%- endif -%}
+        </div>
+
+        {%- if section.settings.view_all_label != blank and source != blank -%}
+          <a class="btn btn-outline dblog-band__all" href="{{ source.url }}">
+            {{ section.settings.view_all_label | escape }}
+            {% render 'icon-arrow-right' %}
+          </a>
+        {%- endif -%}
+      </div>
+
+      <ul class="dblog-list dblog-list--scroll drip-grid" role="list">
+        {%- if has_posts -%}
+          {%- for post in source.articles -%}
+            {%- if post.id == current_id -%}{%- continue -%}{%- endif -%}
+            {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+            {%- assign shown = shown | plus: 1 -%}
+            <li class="col-4">
+              {% render 'drip-article-card',
+                article: post,
+                show_date: section.settings.show_date,
+                show_reading: section.settings.show_reading,
+                show_excerpt: section.settings.show_excerpt,
+                read_label: section.settings.read_label
+              %}
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..limit) -%}
+            <li class="col-4">
+              {% render 'drip-article-card',
+                article: blank,
+                show_date: section.settings.show_date,
+                show_reading: section.settings.show_reading,
+                show_excerpt: section.settings.show_excerpt,
+                read_label: section.settings.read_label
+              %}
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+    </div>
+  </section>
+
+  <style>
+    .dblog-band {
+      padding-block: var(--dblog-pad-block, var(--space-section));
+      background-color: var(--dblog-bg, var(--color-bg));
+    }
+
+    .dblog-band__intro {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      margin-block-end: var(--space-lg);
+    }
+
+    .dblog-band__all {
+      flex: none;
+    }
+
+    @media screen and (min-width: 750px) {
+      .dblog-band__intro {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-lg);
+      }
+    }
+  </style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "DRIP blog cards",
+  "tag": "div",
+  "class": "drip-blog-cards-section",
+  "settings": [
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog",
+      "info": "Leave empty to use the blog of the page being viewed, or News."
+    },
+    {
+      "type": "range",
+      "id": "post_limit",
+      "min": 2,
+      "max": 3,
+      "step": 1,
+      "label": "Posts to show",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Copy"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "From the blog"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the blog's title.",
+      "default": "Off the court."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all button label",
+      "info": "Leave empty to hide the button.",
+      "default": "View all posts"
+    },
+    {
+      "type": "text",
+      "id": "read_label",
+      "label": "Card link label",
+      "default": "Read article"
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reading",
+      "label": "Show reading time",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#151114"
+    },
+    {
+      "type": "range",
+      "id": "padding_block",
+      "min": 16,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 96
+    }
+  ],
+  "presets": [
+    {
+      "name": "DRIP blog cards"
+    }
+  ]
+}
+{% endschema %}

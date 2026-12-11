@@ -1,0 +1,304 @@
+{%- comment -%}
+  DRIP article page — /blogs/<handle>/<article>.
+
+  Back link, date / reading time in lime, the title as the H1, optional
+  author, then the featured image wide and the body in a readable column.
+  Tags close the article. The "Keep reading" row under it is a separate
+  drip-blog-cards section in templates/article.json, so it can be moved or
+  removed in the editor.
+
+  The body is the merchant's rich text, so it is styled by element (h2, p,
+  blockquote, img...) inside .dblog-article__body rather than by class.
+{%- endcomment -%}
+
+{{ 'drip-blog.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign words = article.content | strip_html | split: ' ' | size
+  assign minutes = words | divided_by: 200 | at_least: 1
+-%}
+
+<article
+  class="dblog-article"
+  style="--dblog-bg: {{ section.settings.background }};"
+>
+  <div class="drip-container">
+    <header class="dblog-article__header">
+      {%- if section.settings.back_label != blank -%}
+        <a class="btn btn-link dblog-article__back" href="{{ blog.url }}">
+          <span class="dblog-article__back-arrow">{% render 'icon-arrow-right' %}</span>
+          {{- section.settings.back_label | escape -}}
+        </a>
+      {%- endif -%}
+
+      <p class="dblog-meta">
+        {%- if section.settings.show_date -%}
+          <span>{{ article.published_at | time_tag: format: 'date' }}</span>
+        {%- endif -%}
+        {%- if section.settings.show_reading -%}
+          <span>{{ minutes }} min read</span>
+        {%- endif -%}
+        {%- if section.settings.show_author and article.author != blank -%}
+          <span>{{ article.author | escape }}</span>
+        {%- endif -%}
+      </p>
+
+      <h1 class="dblog-heading dblog-article__title">{{ article.title | escape }}</h1>
+
+      {%- if section.settings.show_excerpt and article.excerpt != blank -%}
+        <p class="dblog-article__standfirst">{{ article.excerpt | strip_html }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- if article.image != blank -%}
+      <figure class="dblog-article__media">
+        {{
+          article.image
+          | image_url: width: 2400
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            widths: '750, 1100, 1500, 2000, 2400',
+            sizes: '(min-width: 1440px) 1280px, 100vw',
+            alt: article.image.alt
+        }}
+      </figure>
+    {%- endif -%}
+
+    <div class="dblog-article__body rte">
+      {{ article.content }}
+    </div>
+
+    {%- if section.settings.show_tags and article.tags.size > 0 -%}
+      <ul class="dblog-article__tags" role="list">
+        {%- for tag in article.tags -%}
+          <li>
+            <a href="{{ blog.url }}/tagged/{{ tag | handleize }}">{{ tag | escape }}</a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</article>
+
+<style>
+  .dblog-article {
+    padding-block: var(--space-lg) var(--space-xl);
+    background-color: var(--dblog-bg, var(--color-bg));
+  }
+
+  .dblog-article__header,
+  .dblog-article__body,
+  .dblog-article__tags {
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+
+  .dblog-article__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-block-end: var(--space-lg);
+  }
+
+  .dblog-article__back {
+    align-self: flex-start;
+    margin-block-end: var(--space-xs);
+  }
+
+  .dblog-article__back-arrow {
+    display: inline-flex;
+    margin-inline-end: 0.6em;
+    transform: scaleX(-1);
+  }
+
+  html body .dblog-article__title {
+    font-size: var(--text-h1);
+    line-height: var(--leading-display);
+    text-wrap: balance;
+  }
+
+  .dblog-article__standfirst {
+    margin: 0;
+    color: #fff;
+    font-size: var(--text-h4);
+    font-style: italic;
+    line-height: var(--leading-snug);
+  }
+
+  .dblog-article__media {
+    margin: 0 0 var(--space-xl);
+    border: 1px solid var(--color-border);
+  }
+
+  .dblog-article__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 72rem;
+    object-fit: cover;
+  }
+
+  /* --- rich text ---------------------------------------------------------- */
+
+  .dblog-article__body {
+    color: var(--color-text-muted);
+    font-size: var(--text-lead);
+    line-height: var(--leading-body);
+  }
+
+  .dblog-article__body > :first-child { margin-block-start: 0; }
+
+  .dblog-article__body p,
+  .dblog-article__body ul,
+  .dblog-article__body ol {
+    margin: 0 0 var(--space-sm);
+  }
+
+  .dblog-article__body h2,
+  .dblog-article__body h3,
+  .dblog-article__body h4 {
+    margin: var(--space-lg) 0 var(--space-xs);
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: normal;
+    line-height: var(--leading-heading);
+  }
+
+  .dblog-article__body h2 { font-size: var(--text-h3); text-transform: uppercase; }
+  .dblog-article__body h3 { font-size: var(--text-h4); }
+  .dblog-article__body h4 { font-size: var(--text-lead); }
+
+  .dblog-article__body strong { color: var(--color-text); }
+
+  .dblog-article__body a {
+    color: var(--brand-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .dblog-article__body a:hover { color: var(--brand-accent-bright); }
+
+  .dblog-article__body li { margin-block-end: var(--space-2xs); }
+  .dblog-article__body li::marker { color: var(--brand-accent); }
+
+  .dblog-article__body blockquote {
+    margin: var(--space-lg) 0;
+    padding: 0 0 0 var(--space-sm);
+    border-inline-start: var(--rule-thickness) solid var(--brand-accent);
+    color: var(--color-text);
+    font-size: var(--text-h4);
+    font-style: italic;
+    line-height: var(--leading-snug);
+  }
+
+  .dblog-article__body img,
+  .dblog-article__body video,
+  .dblog-article__body iframe {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-block: var(--space-md);
+  }
+
+  .dblog-article__body iframe { width: 100%; aspect-ratio: 16 / 9; }
+
+  .dblog-article__body hr {
+    width: var(--rule-width);
+    height: var(--rule-thickness);
+    margin: var(--space-lg) 0;
+    border: 0;
+    background-color: var(--brand-accent);
+  }
+
+  /* --- tags --------------------------------------------------------------- */
+
+  .dblog-article__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-lg);
+    padding: var(--space-md) 0 0;
+    border-block-start: 1px solid var(--color-border);
+    list-style: none;
+  }
+
+  .dblog-article__tags a {
+    display: inline-block;
+    padding: var(--space-unit) var(--space-xs);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+  }
+
+  .dblog-article__tags a:hover {
+    border-color: var(--brand-accent);
+    color: var(--brand-accent);
+  }
+
+  @media screen and (min-width: 750px) {
+    .dblog-article {
+      padding-block-start: var(--space-xl);
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "DRIP article",
+  "tag": "section",
+  "class": "drip-main-article-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "back_label",
+      "label": "Back link label",
+      "info": "Leave empty to hide.",
+      "default": "All posts"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reading",
+      "label": "Show reading time",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt under the title",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#000000"
+    }
+  ]
+}
+{% endschema %}

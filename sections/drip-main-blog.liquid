@@ -1,0 +1,235 @@
+{%- comment -%}
+  DRIP blog page — /blogs/<handle>.
+
+  Header band (eyebrow, the blog's title as the H1, optional intro), then
+  the posts. On page one the newest post leads as a wide featured card; the
+  rest follow three to a row in the same card used on the homepage. Nine
+  posts a page, with the theme's pagination.
+
+  Empty blog: a short message and a link back to the shop rather than an
+  empty grid.
+{%- endcomment -%}
+
+{{ 'drip-blog.css' | asset_url | stylesheet_tag }}
+
+{%- paginate blog.articles by 9 -%}
+  <div
+    class="dblog-page"
+    style="
+      --dblog-bg: {{ section.settings.background }};
+      --dblog-pad-block: {{ section.settings.padding_block }}px;
+    "
+  >
+    <div class="drip-container">
+      <header class="dblog-page__header">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="dblog-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h1 class="dblog-heading dblog-page__title">
+          {{- section.settings.heading | default: blog.title | escape -}}
+        </h1>
+        {%- if section.settings.body != blank -%}
+          <div class="dblog-body">{{ section.settings.body }}</div>
+        {%- endif -%}
+      </header>
+
+      {%- if blog.articles.size > 0 -%}
+        {%- assign lead_featured = false -%}
+        {%- if section.settings.feature_latest and paginate.current_page == 1 -%}
+          {%- assign lead_featured = true -%}
+        {%- endif -%}
+
+        <ul class="dblog-list drip-grid" role="list">
+          {%- for post in blog.articles -%}
+            {%- if forloop.first and lead_featured -%}
+              <li class="col-12">
+                {% render 'drip-article-card',
+                  article: post,
+                  featured: true,
+                  heading_tag: 'h2',
+                  sizes: '(min-width: 1440px) 750px, (min-width: 750px) 58vw, 100vw',
+                  lazy: false,
+                  show_date: section.settings.show_date,
+                  show_reading: section.settings.show_reading,
+                  read_label: section.settings.read_label
+                %}
+              </li>
+            {%- else -%}
+              <li class="col-4">
+                {% render 'drip-article-card',
+                  article: post,
+                  heading_tag: 'h2',
+                  show_date: section.settings.show_date,
+                  show_reading: section.settings.show_reading,
+                  read_label: section.settings.read_label
+                %}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+
+        {%- if paginate.pages > 1 -%}
+          <div class="dblog-page__pagination">
+            {% render 'pagination', paginate: paginate %}
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        <div class="dblog-page__empty">
+          <p class="dblog-card__title">{{ section.settings.empty_heading | escape }}</p>
+          {%- if section.settings.empty_body != blank -%}
+            <p class="dblog-body">{{ section.settings.empty_body | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.empty_cta_label != blank -%}
+            <a class="btn btn-outline" href="{{ section.settings.empty_cta_link | default: routes.all_products_collection_url }}">
+              {{ section.settings.empty_cta_label | escape }}
+              {% render 'icon-arrow-right' %}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endpaginate -%}
+
+<style>
+  .dblog-page {
+    padding-block: var(--space-lg) var(--dblog-pad-block, var(--space-section));
+    background-color: var(--dblog-bg, var(--color-bg));
+  }
+
+  .dblog-page__header {
+    margin-block-end: var(--space-lg);
+    padding-block-end: var(--space-lg);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  html body .dblog-page__title {
+    font-size: var(--text-h1);
+    line-height: var(--leading-display);
+  }
+
+  .dblog-page__pagination {
+    margin-block-start: var(--space-xl);
+  }
+
+  .dblog-page__pagination .pagination__item {
+    color: var(--color-text);
+  }
+
+  .dblog-page__pagination .pagination__item--current {
+    color: var(--brand-accent);
+  }
+
+  .dblog-page__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding-block: var(--space-xl);
+  }
+
+  @media screen and (min-width: 750px) {
+    .dblog-page {
+      padding-block-start: var(--space-xl);
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "DRIP blog",
+  "tag": "section",
+  "class": "drip-main-blog-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The DRIP blog"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the blog's title."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Intro"
+    },
+    {
+      "type": "checkbox",
+      "id": "feature_latest",
+      "label": "Feature the newest post",
+      "info": "Shown wide at the top of the first page.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reading",
+      "label": "Show reading time",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "read_label",
+      "label": "Card link label",
+      "default": "Read article"
+    },
+    {
+      "type": "header",
+      "content": "No posts yet"
+    },
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "Heading",
+      "default": "First posts are on the way."
+    },
+    {
+      "type": "text",
+      "id": "empty_body",
+      "label": "Text",
+      "default": "Training notes, gear talk and stories from the courts. Check back soon."
+    },
+    {
+      "type": "text",
+      "id": "empty_cta_label",
+      "label": "Button label",
+      "default": "Shop Drip"
+    },
+    {
+      "type": "url",
+      "id": "empty_cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "padding_block",
+      "min": 16,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 96
+    }
+  ]
+}
+{% endschema %}
