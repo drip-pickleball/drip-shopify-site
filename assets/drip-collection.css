@@ -642,7 +642,7 @@
 
 @media screen and (min-width: 750px) {
   .template-collection .drip-pcard__link {
-    gap: var(--space-md);
+    gap: 1.3rem;
     padding: var(--space-sm) var(--space-sm) var(--space-md);
   }
 
@@ -653,7 +653,7 @@
 
 @media screen and (min-width: 990px) {
   .template-collection .drip-pcard__title {
-    font-size: 1.8rem;
+    font-size: 1.6rem;
     min-height: 0;
   }
 }

@@ -37,8 +37,6 @@
   class="drip-header drip-header--{{ layout }}"
   style="
     --header-h: {{ section.settings.header_height }}px;
-    --logo-w-desktop: 170px;
-    --logo-w-mobile: 110px;
   "
 >
   <div class="drip-container drip-header__inner">
@@ -48,7 +46,7 @@
       {% if request.page_type == 'index' %}aria-current="page"{% endif %}
       aria-label="DRIP Pickleball home"
     >
-      {% render 'drip-logo', variant: 'short', alt: 'DRIP', loading: 'eager' %}
+      <img src="{{ 'drip-navbar-logo.svg' | asset_url }}" width="1921" height="693" alt="DRIP Pickleball" loading="eager" decoding="async">
     </a>
 
     {%- if menu != blank -%}
@@ -347,7 +345,7 @@
 
   .drip-header__logo img {
     display: block;
-    width: var(--logo-w-mobile, var(--header-logo-width));
+    width: 110px;
     height: auto;
   }
 
@@ -373,7 +371,7 @@
     padding-block: var(--space-2xs);
     color: var(--color-text);
     font-family: var(--font-body);
-    font-size: var(--text-xs);
+    font-size: 1.5rem;
     font-weight: var(--weight-bold);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
@@ -705,7 +703,7 @@
     }
 
     .drip-header__logo img {
-      width: var(--logo-w-desktop, var(--header-logo-width));
+      width: 160px;
     }
     
     .drip-header__inner img {
