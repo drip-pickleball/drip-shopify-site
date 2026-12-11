@@ -520,7 +520,7 @@
   font-size: 1.6rem;
   font-weight: 450;
   letter-spacing: 0;
-  line-height: var(--leading-heading);
+  line-height: 1.3;
   text-wrap: balance;
 
   /* Two lines are RESERVED whether or not they are used. Between 750 and 989 a
@@ -653,7 +653,7 @@
 
 @media screen and (min-width: 990px) {
   .template-collection .drip-pcard__title {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     min-height: 0;
   }
 }
