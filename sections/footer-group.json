@@ -70,7 +70,7 @@
       ],
       "settings": {
         "logo_width": 160,
-        "newsletter_enable": true,
+        "newsletter_enable": false,
         "newsletter_heading": "Stay in the game.",
         "newsletter_placeholder": "Enter your email",
         "newsletter_button_label": "Subscribe",
