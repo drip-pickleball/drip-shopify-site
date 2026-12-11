@@ -417,20 +417,9 @@
   flex: 1;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-bg-elevated);
+  padding: 0;
   color: var(--color-text);
   text-decoration: none;
-  transition: border-color var(--motion-med) var(--ease-out),
-    background-color var(--motion-med) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .template-collection .drip-pcard__link:hover {
-    border-color: var(--color-border-strong);
-    background-color: color-mix(in srgb, var(--color-bg-elevated) 84%, var(--light));
-  }
 }
 
 .template-collection .drip-pcard__link:focus-visible {
@@ -643,7 +632,7 @@
 @media screen and (min-width: 750px) {
   .template-collection .drip-pcard__link {
     gap: 1.3rem;
-    padding: var(--space-sm) var(--space-sm) var(--space-md);
+    padding: 0;
   }
 
   .template-collection .drip-pcard__cta {
