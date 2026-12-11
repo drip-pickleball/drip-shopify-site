@@ -146,15 +146,6 @@
   --leading-snug: 1.5; /* short 2-line copy blocks — measured in the value props */
   --leading-tight: 1.3;
 
-  /* Tracking. Uppercase display and label type is heavily letterspaced
-     throughout the mockup; lowercase body copy is not.
-     Display tracking is near-zero on mobile — that is how a 48px heading
-     still fits a 390px viewport — and opens up on desktop. */
-  --tracking-display: 0.01em;
-  --tracking-eyebrow: 0.18em;
-  --tracking-label: 0.12em;
-  --tracking-body: 0;
-
   /* =====================================================================
      LAYOUT GRID — the single source of truth for page width and rhythm.
 
@@ -238,7 +229,7 @@
   --btn-height: 4.4rem; /* 44px */
   --btn-pad-x: 2.8rem;  /* 28px */
   --btn-font-size: var(--text-xs);
-  --btn-tracking: calc(0.12em * 0.7); /* buttons keep 70% of the old label tracking */
+  --btn-tracking: 0.084em; /* buttons are the only tracked type on the site */
   --btn-border-width: 1px; /* a hairline is a hairline — stays px */
   --btn-radius: 1.1rem; /* 11px. Deliberately NOT --radius-sm: buttons are the
                            one component in this design with a soft corner. */
@@ -260,8 +251,6 @@
     --text-h3: 3.2rem;      /* 32px */
     --text-h4: 2.4rem;      /* 24px */
     --text-lead: 1.8rem;    /* 18px */
-
-    --tracking-display: 0.06em;
 
     --gutter: 4.8rem;       /* 48px — intermediate step */
     --grid-gap: 2.4rem;     /* 24px */
@@ -352,7 +341,6 @@ html body :is(
   font-family: var(--font-heading);
   font-weight: 900;
   font-style: italic;
-  letter-spacing: normal;
 }
 
 html body #MainContent .main-page-title {
@@ -386,7 +374,6 @@ html body .u-hero-heading {
   font-size: var(--text-h3);
   font-weight: 900;
   font-style: italic;
-  letter-spacing: normal;
   line-height: var(--leading-heading);
   text-transform: uppercase;
 }
@@ -409,38 +396,4 @@ html body .u-hero-supporting {
 /* Subscriptions page H1: full width, no measure cap. */
 html body .fsub-h1.u-hero-heading {
   max-width: none;
-}
-
-/* ==========================================================================
-   NO LETTER-SPACING SITEWIDE — by request. Overrides every tracking value in
-   the theme (tokens, Dawn's hard-coded rem values, section styles) with one
-   rule, so nothing has to be hunted down file by file.
-
-   Buttons are the one exception: they keep 70% of the tracking they had.
-   Their children inherit it (Dawn wraps some button labels in a <span>).
-   ========================================================================== */
-html body *,
-html body *::before,
-html body *::after {
-  letter-spacing: 0 !important;
-}
-
-html body :is(.btn, .dnews__submit) {
-  letter-spacing: var(--btn-tracking) !important;
-}
-
-html body :is(.button, .shopify-challenge__button, .customer button, .shopify-payment-button__button) {
-  letter-spacing: 0.07rem !important; /* was 0.1rem */
-}
-
-html body .shopify-payment-button__button--unbranded {
-  letter-spacing: 0.049rem !important; /* was 0.07rem */
-}
-
-html body .massy-registration-form-wrapper .massy-button-form button {
-  letter-spacing: 0.126em !important; /* was 0.18em */
-}
-
-html body :is(.btn, .dnews__submit, .button, .shopify-challenge__button, .customer button, .shopify-payment-button__button, .massy-registration-form-wrapper .massy-button-form button) * {
-  letter-spacing: inherit !important;
 }

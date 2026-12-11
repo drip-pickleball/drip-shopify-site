@@ -29,7 +29,7 @@
       "type": "custom-liquid",
       "name": "t:sections.custom-liquid.presets.name",
       "settings": {
-        "custom_liquid": "<style>\n.collection_page_title {\n    color: var(--brand-accent);\n    font-family: var(--font-eyebrow);\n    font-style: italic;\n    font-weight: var(--weight-eyebrow);\n    letter-spacing: var(--tracking-eyebrow);\n    text-align: center;\n    text-transform: uppercase;\n    font-size: var(--text-h4);\n    text-align: center;\n}\n</style>\n<h2 class=\"collection_page_title\">PLAY • TRAIN • WIN</h2>",
+        "custom_liquid": "<style>\n.collection_page_title {\n    color: var(--brand-accent);\n    font-family: var(--font-eyebrow);\n    font-style: italic;\n    font-weight: var(--weight-eyebrow);\n    text-align: center;\n    text-transform: uppercase;\n    font-size: var(--text-h4);\n    text-align: center;\n}\n</style>\n<h2 class=\"collection_page_title\">PLAY • TRAIN • WIN</h2>",
         "color_scheme": "scheme-4",
         "padding_top": 24,
         "padding_bottom": 0
