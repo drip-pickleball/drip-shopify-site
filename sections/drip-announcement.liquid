@@ -17,7 +17,7 @@
 
 {%- if section.settings.text != blank -%}
   <div
-    class="announce{% if section.settings.background_image %} announce--image{% endif %}"
+    class="announce{% if section.settings.background_image %} announce--image{% endif %}{% if section.settings.background_image == blank and section.settings.background_style == 'brushed_silver' %} announce--silver{% endif %}"
     style="
       --an-bg: {{ section.settings.background }};
       --an-fg: {{ section.settings.text_color }};
@@ -62,7 +62,52 @@
     filter: saturate(0.5);
   }
 
+  /* Brushed silver: a slow-moving sheen across a band of silver tones (the
+     same drift as the Mint Sport bar's gradient), under fine horizontal
+     brush lines. Every tone is light enough for dark text to pass contrast. */
+  .announce--silver {
+    background-color: #c4c7cb;
+    background-image: linear-gradient(
+      -60deg,
+      #a9adb2 0%,
+      #e4e6e9 14%,
+      #b5b9be 28%,
+      #f3f4f6 42%,
+      #a4a8ad 56%,
+      #dcdfe2 70%,
+      #b0b4b9 84%,
+      #eceef0 100%
+    );
+    background-size: 400% 100%;
+    background-position: 0% 50%;
+    animation: announce-silver 15s ease infinite;
+  }
+
+  .announce--silver::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 5px);
+    pointer-events: none;
+  }
+
+  @keyframes announce-silver {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .announce--silver {
+      animation: none;
+    }
+  }
+
   .announce__inner {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -131,6 +176,17 @@
       "id": "background_image",
       "label": "Background image",
       "info": "Optional. Cropped to fill the bar — set the focal point on the image itself. Sits over the background colour."
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background style",
+      "options": [
+        { "value": "solid", "label": "Solid colour" },
+        { "value": "brushed_silver", "label": "Brushed silver (animated)" }
+      ],
+      "default": "solid",
+      "info": "Brushed silver is used when no background image is set."
     },
     { "type": "color", "id": "background", "label": "Background", "info": "Shows through if no image is set, and while one loads.", "default": "#1F161B" },
     { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" },
