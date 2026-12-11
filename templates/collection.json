@@ -9,13 +9,6 @@
  */
 {
   "sections": {
-    "drip_collection_banner_image_fVrt3V": {
-      "type": "drip-collection-banner-image",
-      "name": "DRIP collection banner",
-      "settings": {
-        "solid_header": false
-      }
-    },
     "banner": {
       "type": "drip-collection-banner",
       "disabled": true,
@@ -59,9 +52,8 @@
     }
   },
   "order": [
-    "drip_collection_banner_image_fVrt3V",
+    "drip_cta_banner_mpiWJK",
     "banner",
-    "product-grid",
-    "drip_cta_banner_mpiWJK"
+    "product-grid"
   ]
 }
