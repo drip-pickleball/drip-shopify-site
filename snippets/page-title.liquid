@@ -1,0 +1,23 @@
+{%- comment -%}
+  The page's title for the browser tab and social link previews, always
+  starting with "Drip". A title that already starts with "Drip" (products,
+  the homepage once the store is named) is used as it is; anything else gets
+  "Drip | " in front. Output is escaped, so callers print it as it is.
+{%- endcomment -%}
+{%- liquid
+  assign base = page_title | strip
+  assign lead = base | slice: 0, 4 | downcase
+  if lead == 'drip'
+    assign t = base
+  else
+    assign t = 'Drip | ' | append: base
+  endif
+  if current_tags
+    assign tags = current_tags | join: ', '
+    assign t = t | append: ' – tagged "' | append: tags | append: '"'
+  endif
+  if current_page != 1
+    assign t = t | append: ' – Page ' | append: current_page
+  endif
+  echo t | escape
+-%}
