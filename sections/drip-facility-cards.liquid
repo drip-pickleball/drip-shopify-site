@@ -265,8 +265,8 @@
     display: flex;
     height: 100%;
     flex-direction: column;
-    gap: var(--space-xs);
-    padding: var(--space-md);
+    gap: 1rem;
+    padding: var(--space-sm);
     border-radius: calc(var(--fcard-radius, 16px) - var(--fcard-border-w, 1.5px));
     background-image: linear-gradient(
       165deg,
@@ -337,10 +337,17 @@
     color: var(--color-text);
   }
 
-  /* Amount and suffix stack rather than sharing a baseline — same reason as
-     the original section: the markup strips the whitespace between the two
-     spans, so inline they form one unbreakable run, and a 7-character price
-     plus a word-length suffix cannot fit a third of the rail at 750. */
+  /* Amount and suffix share a baseline (flex, so the markup's stripped
+     whitespace doesn't matter) to keep the card short — compact target is
+     ≤350px tall. Between 750 and 1199 a card is too narrow for a 7-character
+     price plus suffix on one line, so they stack there (see below). */
+  .fcard__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
+  }
+
   .fcard__price-amount {
     display: block;
     font-family: var(--font-display);
@@ -351,7 +358,6 @@
 
   .fcard__price-suffix {
     display: block;
-    margin-block-start: var(--space-unit);
     color: var(--color-text-muted);
     font-family: var(--font-eyebrow);
     font-size: var(--text-sm);
@@ -361,7 +367,7 @@
     margin: 0;
     color: var(--color-text-muted);
     font-size: var(--text-sm);
-    line-height: var(--leading-body);
+    line-height: var(--leading-snug);
   }
 
   /* The artboard's divider — a tinted hairline that fades out to the right,
@@ -379,7 +385,7 @@
   .fcard__features {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: 0.6rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -391,14 +397,14 @@
     gap: var(--space-2xs);
     color: var(--color-text);
     font-size: var(--text-sm);
-    line-height: var(--leading-snug);
+    line-height: var(--leading-tight);
   }
 
   .fcard__feature-icon {
     flex: none;
     width: 1.8rem;
     height: 1.8rem;
-    margin-block-start: 0.2rem;
+    margin-block-start: 0.1rem;
     color: var(--fcard-tone);
   }
 
@@ -457,6 +463,16 @@
        until the gutter and rail give the room back. */
     .fcard__price-amount {
       font-size: 3.2rem;
+    }
+  }
+
+  @media screen and (min-width: 750px) and (max-width: 1199px) {
+    .fcard__price {
+      display: block;
+    }
+
+    .fcard__price-suffix {
+      margin-block-start: var(--space-unit);
     }
   }
 
