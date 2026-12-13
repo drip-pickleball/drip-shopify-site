@@ -1299,6 +1299,103 @@
       font-size: var(--text-h4);
     }
   }
+
+  /* ======================================================================
+     COMPACT PLAN CARDS
+     Overrides the card rules above to cut the card's height: tighter gaps
+     and padding, price + suffix on one baseline (stacked only 750-1199,
+     where the card is too narrow), price 20% smaller (matches the homepage
+     cards), pack formats on one row, and courts / pro shop side by side
+     from 1200.
+     ====================================================================== */
+  .fsub-plan__card {
+    gap: 1rem;
+  }
+
+  .fsub-plan__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
+  }
+
+  .fsub-plan__price-amount {
+    font-size: calc(var(--text-h1) * 0.8);
+  }
+
+  .fsub-plan__price-suffix {
+    margin-block-start: 0;
+  }
+
+  .fsub-plan__description {
+    line-height: var(--leading-snug);
+  }
+
+  .fsub-alloc {
+    gap: 1rem;
+  }
+
+  .fsub-alloc__value,
+  .fsub-alloc__note {
+    margin-block-start: 0.2rem;
+  }
+
+  .fsub-packs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: var(--space-xs);
+    row-gap: var(--space-unit);
+    margin-block-start: var(--space-unit);
+  }
+
+  .fsub-ledger {
+    gap: var(--space-unit);
+    padding: 1.2rem;
+  }
+
+  .fsub-ledger__row {
+    padding-block: 0.2rem;
+  }
+
+  .fsub-ledger__row--total {
+    padding-block-start: var(--space-unit);
+  }
+
+  .fsub-cov {
+    gap: var(--space-unit);
+  }
+
+  @media screen and (min-width: 750px) {
+    .fsub-plan__card {
+      padding: var(--space-sm);
+    }
+
+    .fsub-plan__price-amount {
+      font-size: 2.88rem;
+    }
+  }
+
+  @media screen and (min-width: 750px) and (max-width: 1199px) {
+    .fsub-plan__price {
+      display: block;
+    }
+
+    .fsub-plan__price-suffix {
+      margin-block-start: var(--space-unit);
+    }
+  }
+
+  @media screen and (min-width: 1200px) {
+    .fsub-plan__price-amount {
+      font-size: calc(var(--text-h1) * 0.8);
+    }
+
+    .fsub-alloc {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-sm);
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
