@@ -351,7 +351,7 @@
   .fcard__price-amount {
     display: block;
     font-family: var(--font-display);
-    font-size: var(--text-h1);
+    font-size: calc(var(--text-h1) * 0.8);
     font-weight: var(--weight-display);
     line-height: 1;
   }
@@ -462,7 +462,7 @@
        content, and "$865.39" needs far more than that at 5.6rem. Held down
        until the gutter and rail give the room back. */
     .fcard__price-amount {
-      font-size: 3.2rem;
+      font-size: 2.56rem;
     }
   }
 
@@ -480,13 +480,13 @@
     /* Still not --text-h1. --gutter jumps 4.8rem -> 8rem at 990, so a card is
        narrower at 990 than at 989. Full display size returns at 1200. */
     .fcard__price-amount {
-      font-size: 4.4rem;
+      font-size: 3.52rem;
     }
   }
 
   @media screen and (min-width: 1200px) {
     .fcard__price-amount {
-      font-size: var(--text-h1);
+      font-size: calc(var(--text-h1) * 0.8);
     }
   }
 {% endstylesheet %}
