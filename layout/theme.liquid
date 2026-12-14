@@ -26,8 +26,10 @@
 
     <title>{% render 'page-title' %}</title>
 
-    {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
+    {%- comment -%} Default meta description for pages without their own (incl. the homepage, since the admin field is blank). {%- endcomment -%}
+    {%- assign meta_description = page_description | default: shop.description | default: 'Ultra-Performance Pickleballs' -%}
+    {% if meta_description %}
+      <meta name="description" content="{{ meta_description | escape }}">
     {% endif %}
 
     {% render 'meta-tags' %}
