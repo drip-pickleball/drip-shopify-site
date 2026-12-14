@@ -67,7 +67,11 @@
 
       {%- if section.settings.heading != blank -%}
         <h2 class="athlete-banner__heading">
-          {{- section.settings.heading | escape | newline_to_br -}}
+          {%- comment -%} First word in brand green (e.g. UNMATCHED), the rest as typed. {%- endcomment -%}
+          {%- assign ab_heading = section.settings.heading | escape -%}
+          {%- assign ab_first = ab_heading | split: ' ' | first -%}
+          <span class="athlete-banner__accent">{{ ab_first | newline_to_br }}</span>
+          {{- ab_heading | remove_first: ab_first | newline_to_br -}}
         </h2>
       {%- endif -%}
 
@@ -186,6 +190,10 @@
      rather than pixels — 34ch is the mosaic's. The mockup drew this at 22px on
      solid white with tight leading, which is what made it read as a different
      system from the two bands either side of it. */
+  .athlete-banner__accent {
+    color: var(--brand-accent);
+  }
+
   .athlete-banner__body {
     max-width: 34ch;
     margin: var(--space-xs) 0 0;
@@ -266,7 +274,11 @@
          has to give that width back or its third line runs under the athlete
          at 990. A plain 3.28vw only just reaches 42px at 1280 and is far too
          shallow to clear it down there. */
-      --ab-heading-size: clamp(2.8rem, calc(4.83vw - 1.98rem), var(--text-h2)); /* 42px at 1280 (measured) */
+      /* Desktop: as large as fits on ONE line beside the portrait, 34px to 52px.
+         100cqw is the content column (.athlete-banner__head is the container);
+         340px is the portrait less its dark left fade the text may run into;
+         16.4em is the measured one-line width of UNMATCHED PERFORMANCE. */
+      --ab-heading-size: clamp(3.4rem, calc((100cqw - 340px) / 16.4), 5.2rem);
 
       display: flex;
       align-items: center;
@@ -279,15 +291,18 @@
       z-index: 1;
       width: 100%;
       padding-block: var(--ab-pad, var(--space-lg));
+      container-type: inline-size;
     }
 
     .athlete-banner__copy {
+      position: relative;
+      top: -10px; /* nudged up 10px */
       align-items: flex-start;
       text-align: start;
     }
 
     .athlete-banner__heading {
-      max-width: 46rem; /* 455px (measured, desktop) */
+      max-width: calc(100% - 340px); /* wraps only when the column is too narrow */
     }
 
     /* The mosaic's 34ch measure, but capped against the portrait. At 16px,
@@ -297,6 +312,7 @@
        the measure is the mosaic's exactly. */
     .athlete-banner__body {
       max-width: min(34ch, 30vw);
+      font-size: 2rem; /* 20px on desktop (was 16px) */
       margin-block-start: var(--space-sm);
     }
 
