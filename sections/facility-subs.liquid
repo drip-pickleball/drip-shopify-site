@@ -1233,6 +1233,11 @@
      ====================================================================== */
 
   @media screen and (min-width: 750px) {
+    /* Desktop banner cap: 350px tall, whatever the Customizer max-height says. Mobile unchanged. */
+    .fsub-banner__image {
+      max-height: min(var(--fsub-banner-max-h, 40rem), 350px);
+    }
+
     .fsub-eyebrow {
       font-size: var(--text-sm);
     }
