@@ -11,6 +11,26 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
+    "newsletter_banner": {
+      "type": "drip-newsletter-banner",
+      "settings": {
+        "heading": "Be the first to know about special offers",
+        "offer_percent": 0,
+        "text": "New drops, restocks and members-only deals. Straight to your inbox.",
+        "placeholder": "Enter your email",
+        "offer_text": "Start strong. Take [percent]% off your first order when you sign up.",
+        "placeholder_offer": "Enter your email for [percent]% off",
+        "button_label": "Sign me up!",
+        "fine_print": "By signing up you agree to receive marketing emails from DRIP Pickleball. Unsubscribe any time.",
+        "success_text": "Thanks! You're on the list:",
+        "success_fine_print": "Keep an eye on your inbox. Nothing there? Check your spam folder.",
+        "klaviyo_public_key": "SJ663s",
+        "klaviyo_list_id": "SeTMZs",
+        "source": "Footer banner",
+        "background": "#000000",
+        "card_radius": 24
+      }
+    },
     "footer": {
       "type": "drip-footer",
       "blocks": {
@@ -81,10 +101,6 @@
         "background": "#000000",
         "padding_block": 64
       }
-    },
-    "newsletter_banner": {
-      "type": "drip-newsletter-banner",
-      "settings": {}
     }
   },
   "order": [
