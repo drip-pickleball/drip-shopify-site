@@ -151,6 +151,7 @@
                 <option
                   value="{{ variant.id }}"
                   data-price="{{ variant.price | money | escape }}"
+                  data-cents="{{ variant.price }}"
                   {% if variant.id == current_variant.id %}selected{% endif %}
                   {% unless variant.available %}disabled{% endunless %}
                 >
@@ -251,6 +252,89 @@
       </div>
     </div>
   {%- endif -%}
+
+  {%- comment -%}
+    Sticky buy dock: slides up once the hero's buy row scrolls away. Free-shipping threshold
+    is hard-coded here (data-free-ship, in cents: 15000 = $150), matching the Shipping accordion.
+  {%- endcomment -%}
+  {%- liquid
+    assign dock_title = product.title | split: '|' | first | strip
+    assign dock_sub = product.title | split: '|' | last | strip
+    if dock_sub == dock_title
+      assign dock_sub = blank
+    endif
+    assign dock_media = current_variant.featured_media | default: product.featured_media
+  -%}
+  <div
+    class="cro-dock"
+    id="cro-dock-{{ section.id }}"
+    data-title="{{ product.title | escape }}"
+    data-price="{{ current_variant.price }}"
+    data-free-ship="15000"
+    data-currency="{{ cart.currency.iso_code }}"
+    data-locale="{{ request.locale.iso_code }}"
+    aria-hidden="true"
+    inert
+  >
+    <div class="cro-dock__shell">
+      <div class="cro-dock__product">
+        <div class="cro-dock__thumb">
+          {%- if dock_media != blank -%}
+            {{ dock_media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', width: 80, height: 80, alt: '' }}
+          {%- endif -%}
+        </div>
+        <div class="cro-dock__name">
+          <strong>{{ dock_title | escape }}</strong>
+          <span>
+            {%- if dock_sub != blank -%}{{ dock_sub | escape }}{%- endif -%}
+            {%- if section.settings.rating_text != blank -%}
+              <em><b aria-hidden="true">★</b> {{ section.settings.rating_value | escape }}</em>
+            {%- endif -%}
+          </span>
+        </div>
+      </div>
+
+      <div class="cro-dock__info">
+        <strong class="cro-dock__total" data-dock-total>{{ current_variant.price | money }}</strong>
+        <span class="cro-dock__ticker" aria-live="polite">
+          <span class="cro-dock__each" data-dock-each></span>
+          <span class="cro-dock__ship"><i class="cro-dock__ship-check" aria-hidden="true"></i><span data-dock-ship></span></span>
+        </span>
+      </div>
+
+      <div class="cro-dock__qty">
+        <button type="button" data-dock-step="-1" aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}">&minus;</button>
+        <input type="number" inputmode="numeric" min="1" value="1" data-dock-qty aria-label="{{ 'products.product.quantity.label' | t }}">
+        <button type="button" data-dock-step="1" aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}">+</button>
+      </div>
+
+      <div class="cro-dock__cta">
+        <button
+          type="submit"
+          form="{{ product_form_id }}"
+          class="cro-dock__add"
+          {% unless can_buy %}disabled{% endunless %}
+        >
+          <span class="cro-dock__label">
+            {%- if section.settings.preorders_open == false -%}
+              {{ section.settings.preorder_closed_message | escape }}
+            {%- elsif can_buy == false -%}
+              {{ 'products.product.sold_out' | t }}
+            {%- else -%}
+              {{ 'products.product.add_to_cart' | t }}
+            {%- endif -%}
+          </span>
+          <span class="cro-dock__done" aria-hidden="true">
+            <svg viewBox="0 0 20 20" focusable="false"><path d="m4 10.5 4 4 8-9"/></svg>Added
+          </span>
+          <span class="cro-dock__spin" aria-hidden="true"></span>
+        </button>
+        <span class="cro-dock__burst" aria-hidden="true"></span>
+      </div>
+
+      <span class="cro-dock__meter" aria-hidden="true"><span data-dock-meter></span></span>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -308,6 +392,7 @@
       const max = Number(qty.max) || Infinity;
       const step = Number(qty.step) || 1;
       qty.value = Math.min(max, Math.max(min, (Number(qty.value) || min) + Number(b.dataset.quantity) * step));
+      qty.dispatchEvent(new Event('change', { bubbles: true }));
     }));
 
     // Multi-variant products: keep the price in step with the select.
@@ -316,6 +401,193 @@
       const price = select.selectedOptions[0]?.dataset.price;
       if (price) root.querySelector('[data-price]').textContent = price;
     });
+  })();
+
+  // Sticky buy dock. It drives the hero's own form (its button is form="…"), so the cart
+  // drawer, errors and quantity rules all stay Dawn's. Waits for pubsub.js (deferred).
+  (() => {
+    const init = () => {
+      const root = document.getElementById('cro-{{ section.id }}');
+      const dock = document.getElementById('cro-dock-{{ section.id }}');
+      if (!root || !dock) return;
+
+      const buyrow = root.querySelector('product-form');
+      const mainBtn = document.getElementById('ProductSubmitButton-{{ section.id }}');
+      const qty = root.querySelector('[name=quantity]');
+      const select = root.querySelector('select[name=id]');
+      const addBtn = dock.querySelector('.cro-dock__add');
+      const dockQty = dock.querySelector('[data-dock-qty]');
+      const totalEl = dock.querySelector('[data-dock-total]');
+      const eachEl = dock.querySelector('[data-dock-each]');
+      const shipEl = dock.querySelector('[data-dock-ship]');
+      const meter = dock.querySelector('[data-dock-meter]');
+      const thumb = dock.querySelector('.cro-dock__thumb');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const mobile = window.matchMedia('(max-width: 749px)');
+
+      const fmt = new Intl.NumberFormat(dock.dataset.locale || undefined, { style: 'currency', currency: dock.dataset.currency || 'USD' });
+      const money = (cents) => fmt.format(cents / 100);
+      const fmtWhole = new Intl.NumberFormat(dock.dataset.locale || undefined, { style: 'currency', currency: dock.dataset.currency || 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      const packMatch = (dock.dataset.title || '').match(/(\d+)\s*pack/i);
+      const pack = packMatch ? Number(packMatch[1]) : 0;
+      const freeShip = Number(dock.dataset.freeShip) || 0;
+      let price = Number(dock.dataset.price) || 0;
+      let cartTotal = 0;
+      let shown = null;
+      let raf = 0;
+
+      const tweenTotal = (to) => {
+        const from = shown === null ? to : shown;
+        shown = to;
+        cancelAnimationFrame(raf);
+        if (reduce || from === to) { totalEl.textContent = money(to); return; }
+        const t0 = performance.now();
+        const step = (t) => {
+          const k = Math.min(1, (t - t0) / 420);
+          totalEl.textContent = money(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+        totalEl.classList.remove('is-bump');
+        thumb?.classList.remove('is-bump');
+        void totalEl.offsetWidth;
+        totalEl.classList.add('is-bump');
+        thumb?.classList.add('is-bump');
+      };
+
+      const render = () => {
+        const q = Math.max(1, Number(qty?.value) || 1);
+        dockQty.value = q;
+        const total = price * q;
+        tweenTotal(total);
+        if (pack) eachEl.textContent = `${money(Math.round(price / pack))} / ball`;
+        if (freeShip) {
+          const remaining = freeShip - (cartTotal + total);
+          const unlocked = remaining <= 0;
+          shipEl.textContent = unlocked ? 'Free shipping unlocked' : `${fmtWhole.format(Math.ceil(remaining / 100))} to free shipping`;
+          meter.style.transform = `scaleX(${Math.min(1, (cartTotal + total) / freeShip)})`;
+          dock.classList.toggle('is-unlocked', unlocked);
+        }
+        addBtn.disabled = mainBtn?.disabled ?? false;
+      };
+
+      const refreshCart = () =>
+        fetch(`${window.Shopify?.routes?.root || '/'}cart.js`)
+          .then((r) => r.json())
+          .then((cart) => { cartTotal = cart.total_price || 0; render(); })
+          .catch(() => {});
+
+      // Quantity: the hero's input stays the one source of truth.
+      dock.querySelectorAll('[data-dock-step]').forEach((b) => b.addEventListener('click', () => {
+        if (!qty) return;
+        const min = Number(qty.min) || 1;
+        const max = Number(qty.max) || Infinity;
+        const step = Number(qty.step) || 1;
+        qty.value = Math.min(max, Math.max(min, (Number(qty.value) || min) + Number(b.dataset.dockStep) * step));
+        qty.dispatchEvent(new Event('change', { bubbles: true }));
+      }));
+      dockQty.addEventListener('change', () => {
+        if (!qty) return;
+        qty.value = Math.max(Number(qty.min) || 1, Math.floor(Number(dockQty.value)) || 1);
+        qty.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      qty?.addEventListener('change', render);
+      qty?.addEventListener('input', render);
+      select?.addEventListener('change', () => {
+        price = Number(select.selectedOptions[0]?.dataset.cents) || price;
+        render();
+      });
+
+      // Show the dock once the hero's buy row has scrolled up out of view.
+      let ticker = 0;
+      const setTicker = (on) => {
+        clearInterval(ticker);
+        if (!on || !mobile.matches || !pack || !freeShip) {
+          dock.classList.remove('is-ticked');
+          return;
+        }
+        ticker = setInterval(() => dock.classList.toggle('is-ticked'), 3200);
+      };
+      const setVisible = (on) => {
+        dock.classList.toggle('is-visible', on);
+        dock.toggleAttribute('inert', !on);
+        dock.setAttribute('aria-hidden', String(!on));
+        document.body.classList.toggle('cro-dock-open', on);
+        setTicker(on);
+      };
+      // …and tuck it away again when the footer arrives, so it never covers footer links.
+      let pastBuy = false;
+      let atFooter = false;
+      const update = () => setVisible(pastBuy && !atFooter);
+      new IntersectionObserver(([entry]) => {
+        pastBuy = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        update();
+      }).observe(buyrow);
+      const footer = document.querySelector('.shopify-section-group-footer-group') || document.querySelector('footer');
+      if (footer) {
+        new IntersectionObserver(([entry]) => {
+          atFooter = entry.isIntersecting;
+          update();
+        }).observe(footer);
+      }
+      mobile.addEventListener?.('change', () => setTicker(dock.classList.contains('is-visible')));
+
+      // Add to cart: mirror the hero button's loading state, celebrate on success.
+      let pending = false;
+      addBtn.addEventListener('click', () => {
+        if (addBtn.disabled || mainBtn?.getAttribute('aria-disabled') === 'true') return;
+        pending = true;
+        dock.classList.remove('is-added', 'is-error');
+        dock.classList.add('is-loading');
+      });
+      if (mainBtn) {
+        new MutationObserver(() => {
+          if (!mainBtn.classList.contains('loading') && dock.classList.contains('is-loading')) {
+            dock.classList.remove('is-loading');
+            if (pending) {
+              pending = false;
+              dock.classList.add('is-error');
+              setTimeout(() => dock.classList.remove('is-error'), 600);
+            }
+          }
+        }).observe(mainBtn, { attributes: true, attributeFilter: ['class'] });
+      }
+
+      const burst = () => {
+        if (reduce) return;
+        const box = dock.querySelector('.cro-dock__burst');
+        for (let i = 0; i < 14; i++) {
+          const s = document.createElement('i');
+          const a = (Math.PI * 2 * i) / 14 + Math.random() * 0.4;
+          const d = 46 + Math.random() * 46;
+          s.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+          s.style.setProperty('--dy', `${Math.sin(a) * d * 0.7 - 18}px`);
+          s.style.setProperty('--s', (0.55 + Math.random() * 0.75).toFixed(2));
+          s.style.setProperty('--r', `${Math.round(Math.random() * 540 - 270)}deg`);
+          box.append(s);
+          s.addEventListener('animationend', () => s.remove());
+        }
+      };
+
+      if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+        subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
+          if (pending && event?.source === 'product-form') {
+            pending = false;
+            dock.classList.remove('is-loading', 'is-error');
+            dock.classList.add('is-added');
+            burst();
+            setTimeout(() => dock.classList.remove('is-added'), 2200);
+          }
+          refreshCart();
+        });
+      }
+
+      render();
+      refreshCart();
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   })();
 </script>
 
@@ -657,6 +929,341 @@
 
   @media (prefers-reduced-motion: reduce) {
     .cro-pdp .ma-strip-track { animation: none; }
+  }
+
+  /* Sticky buy dock (all sizes hard-coded here; no Customizer settings). */
+  @property --cro-dock-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @keyframes cro-dock-spin { to { --cro-dock-angle: 360deg; } }
+  @keyframes cro-dock-rot { to { transform: rotate(360deg); } }
+  @keyframes cro-dock-shine {
+    0%, 64% { transform: translateX(-160%) skewX(-20deg); }
+    100% { transform: translateX(360%) skewX(-20deg); }
+  }
+  @keyframes cro-dock-bump { 40% { transform: scale(1.12); } }
+  @keyframes cro-dock-thumb { 40% { transform: translateY(-4px) rotate(-16deg) scale(1.08); } }
+  @keyframes cro-dock-glow {
+    0% { box-shadow: 0 0 0 0 rgba(186, 214, 11, 0.7), 0 8px 24px -8px rgba(186, 214, 11, 0.7); }
+    100% { box-shadow: 0 0 0 18px rgba(186, 214, 11, 0), 0 8px 24px -8px rgba(186, 214, 11, 0.7); }
+  }
+  @keyframes cro-dock-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  @keyframes cro-dock-flow { to { background-position: -200% 0; } }
+  @keyframes cro-dock-burst {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+    12% { opacity: 1; }
+    62% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(var(--s)) rotate(calc(var(--r) * 0.7)); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 1.15), calc(-50% + var(--dy) + 36px)) scale(var(--s)) rotate(var(--r)); }
+  }
+
+  .cro-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(calc(100% + 24px)) scale(0.96);
+    filter: blur(6px);
+    transition: transform 0.7s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.35s ease, filter 0.45s ease;
+  }
+  .cro-dock.is-visible { opacity: 1; transform: none; filter: none; }
+  .cro-dock__shell {
+    pointer-events: auto;
+    position: relative;
+    isolation: isolate;
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 10px 10px 10px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(38, 32, 36, 0.8), rgba(12, 10, 12, 0.88));
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow:
+      0 24px 60px -18px rgba(0, 0, 0, 0.9),
+      0 0 50px -14px rgba(186, 214, 11, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: #f2f2f2;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .cro-dock:not(.is-visible) .cro-dock__shell { pointer-events: none; }
+  /* A lime highlight that runs round the edge. */
+  .cro-dock__shell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+      from var(--cro-dock-angle),
+      rgba(255, 255, 255, 0.1) 0deg 200deg,
+      #bad60b 285deg,
+      #f4ffb0 312deg,
+      rgba(255, 255, 255, 0.1) 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: cro-dock-spin 5s linear infinite;
+    pointer-events: none;
+  }
+
+  .cro-dock__product { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; }
+  .cro-dock__thumb {
+    flex: 0 0 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 35% 30%, #2c2629, #120e11);
+    box-shadow: 0 0 0 2px rgba(186, 214, 11, 0.85), 0 0 18px rgba(186, 214, 11, 0.35);
+  }
+  .cro-dock__thumb img { width: 88%; height: 88%; object-fit: contain; display: block; }
+  .cro-dock__thumb.is-bump { animation: cro-dock-thumb 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .cro-dock__name { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .cro-dock__name strong { font-size: 16px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cro-dock__name span { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #a8a5a7; white-space: nowrap; overflow: hidden; }
+  .cro-dock__name em { font-style: normal; font-weight: 700; color: #e6e6e6; display: inline-flex; align-items: center; gap: 4px; }
+  .cro-dock__name em b { color: var(--ma-accent); font-family: Arial, sans-serif; font-weight: 400; }
+
+  .cro-dock__info { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+  .cro-dock__total {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    transform-origin: right center;
+  }
+  .cro-dock__total.is-bump { animation: cro-dock-bump 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .cro-dock__ticker { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; color: #a8a5a7; white-space: nowrap; }
+  .cro-dock__each:empty { display: none; }
+  .cro-dock__ship { display: inline-flex; align-items: center; gap: 6px; transition: color 0.3s; }
+  .cro-dock__each:not(:empty) + .cro-dock__ship { padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
+  .cro-dock__ship-check {
+    display: none;
+    width: 5px;
+    height: 9px;
+    margin: -2px 2px 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .cro-dock.is-unlocked .cro-dock__ship { color: var(--ma-accent); }
+  .cro-dock.is-unlocked .cro-dock__ship-check { display: inline-block; }
+
+  .cro-dock__qty {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 46px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+  .cro-dock__qty button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
+  }
+  .cro-dock__qty button:hover { background: var(--ma-accent); color: #0b090c; }
+  .cro-dock__qty button:active { transform: scale(0.86); }
+  .cro-dock__qty input {
+    width: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .cro-dock__qty input::-webkit-inner-spin-button,
+  .cro-dock__qty input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .cro-dock__cta { position: relative; flex: 0 0 auto; }
+  .cro-dock__add {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    height: 52px;
+    min-width: 196px;
+    padding: 0 30px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #d4ec2a, #bad60b);
+    color: #0b090c;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 8px 24px -8px rgba(186, 214, 11, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.3s;
+  }
+  .cro-dock__add > span {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.25s;
+  }
+  /* Glint that sweeps across every few seconds. */
+  .cro-dock__add::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 36%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+    transform: translateX(-160%) skewX(-20deg);
+    animation: cro-dock-shine 4.5s ease-in-out 1s infinite;
+    pointer-events: none;
+  }
+  .cro-dock__add:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -8px rgba(186, 214, 11, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .cro-dock__add:active:not(:disabled) { transform: scale(0.96); }
+  .cro-dock__add:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .cro-dock__add:disabled { background: #3a3639; color: #a8a5a7; box-shadow: none; cursor: default; }
+  .cro-dock__add:disabled::after { display: none; }
+  .cro-dock__done { transform: translateY(150%); opacity: 0; }
+  .cro-dock__done svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    transition: stroke-dashoffset 0.4s 0.15s;
+  }
+  .cro-dock__spin {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(11, 9, 12, 0.25);
+    border-top-color: #0b090c;
+    opacity: 0;
+  }
+  .cro-dock.is-loading .cro-dock__label { opacity: 0; transform: scale(0.8); }
+  .cro-dock.is-loading .cro-dock__spin { opacity: 1; animation: cro-dock-rot 0.7s linear infinite; }
+  .cro-dock.is-added .cro-dock__label { opacity: 0; transform: translateY(-150%); }
+  .cro-dock.is-added .cro-dock__done { opacity: 1; transform: none; }
+  .cro-dock.is-added .cro-dock__done svg { stroke-dashoffset: 0; }
+  .cro-dock.is-added .cro-dock__add { background: linear-gradient(180deg, #e8fa7a, #cfe24f); animation: cro-dock-glow 0.8s ease-out; }
+  .cro-dock.is-error .cro-dock__cta { animation: cro-dock-shake 0.45s; }
+
+  /* Mini pickleballs that pop out of the button on a successful add. */
+  .cro-dock__burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 2; pointer-events: none; }
+  .cro-dock__burst i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 32%, #0b090c 0 1.2px, transparent 1.7px),
+      radial-gradient(circle at 68% 38%, #0b090c 0 1.2px, transparent 1.7px),
+      radial-gradient(circle at 48% 72%, #0b090c 0 1.2px, transparent 1.7px),
+      radial-gradient(circle at 35% 30%, #f4ff9a, #bad60b 70%);
+    box-shadow: 0 0 10px rgba(186, 214, 11, 0.6);
+    animation: cro-dock-burst 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+
+  /* Free-shipping progress along the bottom edge. */
+  .cro-dock__meter {
+    position: absolute;
+    left: 36px;
+    right: 36px;
+    bottom: 1px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .cro-dock__meter span {
+    display: block;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, rgba(186, 214, 11, 0.35), #bad60b 70%, #f4ffb0);
+    box-shadow: 0 0 12px #bad60b;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cro-dock.is-unlocked .cro-dock__meter span {
+    background: linear-gradient(90deg, #bad60b, #f4ffb0, #bad60b);
+    background-size: 200% 100%;
+    animation: cro-dock-flow 2s linear infinite;
+  }
+
+  @media (max-width: 1000px) {
+    .cro-dock__shell { gap: 14px; }
+    .cro-dock__add { min-width: 0; padding: 0 22px; }
+  }
+  @media (max-width: 749px) {
+    .cro-dock { padding: 0 8px calc(8px + env(safe-area-inset-bottom)); }
+    .cro-dock__shell { gap: 10px; padding: 8px 8px 8px 14px; border-radius: 22px; }
+    .cro-dock__product { flex: 0 0 auto; }
+    .cro-dock__name { display: none; }
+    .cro-dock__thumb { flex-basis: 42px; height: 42px; }
+    .cro-dock__info { flex: 1 1 auto; min-width: 0; align-items: flex-start; text-align: left; gap: 1px; }
+    .cro-dock__total { font-size: 18px; transform-origin: left center; }
+    /* One line that flips between price per ball and the free-shipping nudge. */
+    .cro-dock__ticker { position: relative; display: block; width: 100%; height: 15px; overflow: hidden; font-size: 11.5px; }
+    .cro-dock__ticker > span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.3s;
+    }
+    .cro-dock__each:not(:empty) + .cro-dock__ship { padding-left: 0; border-left: 0; transform: translateY(100%); opacity: 0; }
+    .cro-dock.is-ticked .cro-dock__each { transform: translateY(-100%); opacity: 0; }
+    .cro-dock.is-ticked .cro-dock__ship { transform: none; opacity: 1; }
+    .cro-dock__qty { height: 40px; padding: 0 3px; }
+    .cro-dock__qty button { width: 30px; height: 30px; font-size: 18px; }
+    .cro-dock__qty input { width: 26px; font-size: 16px; }
+    .cro-dock__add { height: 44px; padding: 0 16px; font-size: 13px; letter-spacing: 0.03em; }
+    .cro-dock__meter { left: 22px; right: 22px; }
+  }
+  @media (max-width: 479px) {
+    .cro-dock__product { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cro-dock { transform: none; filter: none; transition: opacity 0.2s; }
+    .cro-dock__shell::before,
+    .cro-dock__add::after,
+    .cro-dock.is-unlocked .cro-dock__meter span { animation: none; }
   }
 </style>
 
