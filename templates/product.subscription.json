@@ -1,0 +1,207 @@
+{
+  "sections": {
+    "main": {
+      "type": "drip-cro-product",
+      "blocks": {
+        "specs": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Ball specifications",
+            "content": "<ul><li><strong>Weight:</strong> 26 g per ball</li><li><strong>Diameter:</strong> 74 mm</li><li><strong>Holes:</strong> 48, with chamfered edges</li><li><strong>Construction:</strong> injection molded with new seam technology</li><li><strong>Colour:</strong> high-visibility fluorescent green</li><li><strong>Approval:</strong> USA Pickleball approved for sanctioned play</li></ul>"
+          }
+        },
+        "shipping": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Shipping",
+            "content": "<p>Your subscription ships once a quarter: court balls and retail packs arrive together in one delivery. Free shipping on orders over $150. Shipping rates and delivery times for your address are shown at checkout.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "specs",
+        "shipping"
+      ],
+      "settings": {
+        "header_layout": "overlay",
+        "background": "#0b090c",
+        "pill_label": "FACILITY SUBSCRIPTION",
+        "rating_value": "4.8",
+        "rating_text": "",
+        "intro_from_description": true,
+        "spec_pill": "Ships quarterly | Court balls + pro-shop packs | Retail offsets the cost",
+        "preorders_open": true,
+        "preorder_closed_message": "Preorders Opening Soon",
+        "show_dynamic_checkout": false,
+        "assurance_text": "Secure checkout",
+        "description_accordion": true,
+        "description_heading": "What's included",
+        "strip_1": "Quarterly delivery",
+        "strip_2": "Court balls",
+        "strip_3": "Pro-shop retail",
+        "strip_4": "Simple math",
+        "strip_background": "#bad60b",
+        "strip_text": "#0b090c"
+      }
+    },
+    "facility_cards": {
+      "type": "drip-facility-cards",
+      "blocks": {
+        "tier-1": {
+          "type": "tier",
+          "settings": {
+            "tier_name": "Bronze",
+            "tier_tone": "bronze",
+            "price": "$175",
+            "price_suffix": "/quarter",
+            "description": "Ideal for 1–4 courts.",
+            "features": "50 balls for your courts\n90 balls for your pro shop\nPotential retail revenue: $219.60",
+            "pack_note": "10 × 3-packs + 6 × 10-packs",
+            "featured": false,
+            "featured_label": "Most popular"
+          }
+        },
+        "tier-2": {
+          "type": "tier",
+          "settings": {
+            "tier_name": "Silver",
+            "tier_tone": "silver",
+            "price": "$305",
+            "price_suffix": "/quarter",
+            "description": "Ideal for 6–10 courts.",
+            "features": "100 balls for your courts\n145 balls for your pro shop\nPotential retail revenue: $349.35",
+            "pack_note": "15 × 3-packs + 10 × 10-packs",
+            "featured": true,
+            "featured_label": "Most popular"
+          }
+        },
+        "tier-3": {
+          "type": "tier",
+          "settings": {
+            "tier_name": "Gold",
+            "tier_tone": "gold",
+            "price": "$835",
+            "price_suffix": "/quarter",
+            "description": "Ideal for 10+ courts.",
+            "features": "300 balls for your courts\n390 balls for your pro shop\nPotential retail revenue: $898.20",
+            "pack_note": "30 × 3-packs + 30 × 10-packs",
+            "featured": false,
+            "featured_label": "Most popular"
+          }
+        }
+      },
+      "block_order": [
+        "tier-1",
+        "tier-2",
+        "tier-3"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Club & Facility Subscriptions",
+        "subheading": "Keep your courts stocked year-round. Let your pro shop offset the cost.",
+        "body": "<p>Each quarterly plan includes facility-use balls for your courts plus retail-ready inventory for your pro shop.</p>",
+        "footnote": "",
+        "cta_label": "",
+        "cta_link": "",
+        "card_radius": 16,
+        "border_width": 2,
+        "background": "#0b090c",
+        "padding_block": 96
+      }
+    },
+    "science_split": {
+      "type": "drip-science-split",
+      "settings": {
+        "eyebrow": "Innovative Design",
+        "heading": "Built for consistency.",
+        "body": "<p>DRIP Pickleballs feature new seam technology and a chamfered-edge 48-hole design to prevent cracking and deformation. Color optimized for maximum visibility in all conditions.</p>",
+        "checklist": "New Seam Technology\nOptimized Hole Pattern\nClear Visibility",
+        "button_label": "",
+        "button_url": "",
+        "link_label": "",
+        "link_url": "",
+        "image": "shopify://shop_images/drip-ball-callouts-new-seam.png",
+        "image_name": "hotspots-image-v3.png",
+        "image_ratio": "1.778",
+        "background_image": "shopify://shop_images/court_background.png",
+        "background_image_name": "court-background-v1.png",
+        "tint_opacity": 65,
+        "background": "#000000",
+        "copy_width": 46,
+        "padding_block": 96
+      }
+    },
+    "feature_cards": {
+      "type": "drip-feature-cards",
+      "blocks": {
+        "flight": {
+          "type": "card",
+          "settings": {
+            "icon": "value-props-icon-ball-design",
+            "title": "48-hole DESIGN",
+            "text": "Balanced air-flow for a straighter flight path."
+          }
+        },
+        "bounce": {
+          "type": "card",
+          "settings": {
+            "icon": "value-props-icon-advanced-seam",
+            "title": "Advanced Seam",
+            "text": "Structural stability for lasting performance."
+          }
+        },
+        "durable": {
+          "type": "card",
+          "settings": {
+            "icon": "value-props-icon-true-bounce",
+            "title": "True Bounce",
+            "text": "Enhanced design for consistent bounce."
+          }
+        },
+        "trusted": {
+          "type": "card",
+          "settings": {
+            "icon": "value-props-icon-built-to-last",
+            "title": "Built to Last",
+            "text": "Optimized construction for superior durability."
+          }
+        }
+      },
+      "block_order": [
+        "flight",
+        "bounce",
+        "durable",
+        "trusted"
+      ],
+      "settings": {
+        "eyebrow": "Why players choose DRIP",
+        "heading": "",
+        "background": "#0b090c",
+        "card_background": "#1f161b",
+        "padding_block": 64,
+        "icon_color": "accent",
+        "icon_size": 40
+      }
+    },
+    "cta_banner": {
+      "type": "drip-cta-banner",
+      "settings": {
+        "fallback_image_name": "photoshoot-1.jpg",
+        "scrim_opacity": 0,
+        "min_height": 352,
+        "eyebrow": "Unmatched Performance",
+        "heading": "Play DRIP.",
+        "body": "",
+        "cta_label": "SHOP DRIP BALLS",
+        "cta_link": ""
+      }
+    }
+  },
+  "order": [
+    "main",
+    "facility_cards",
+    "science_split",
+    "feature_cards",
+    "cta_banner"
+  ]
+}
