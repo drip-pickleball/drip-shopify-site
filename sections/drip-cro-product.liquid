@@ -499,9 +499,9 @@
         render();
       });
 
-      // Show the dock early: after 30% of the scroll it takes for the hero's buy row to leave
-      // the top of the screen (SHOW_AT = 0.3, i.e. 70% sooner than waiting for it to go).
-      const SHOW_AT = 0.3;
+      // Show the dock early: after 15% of the scroll it takes for the hero's buy row to leave
+      // the top of the screen (SHOW_AT = 0.15, i.e. 85% sooner than waiting for it to go).
+      const SHOW_AT = 0.15;
       const setVisible = (on) => {
         if (dock.classList.contains('is-visible') === on) return;
         dock.classList.toggle('is-visible', on);

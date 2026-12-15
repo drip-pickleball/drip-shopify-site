@@ -10,14 +10,26 @@
   against its own zero-height section wrapper — see `.drip-header-section` in
   `drip-header.liquid` — so it floats over whatever follows the bar instead.
 
-  One line of copy, optionally a link. No slider, no country or language
-  pickers: the mockup has none, and each one is a thing to keep in sync with a
-  design that does not describe it.
+  One line of copy, optionally a link. No country or language pickers: the
+  mockup has none, and each one is a thing to keep in sync with a design that
+  does not describe it.
+
+  On mobile (under 750px), copy split with | cycles one message at a time (see
+  the inline <style>/<script> at the end of the markup). Desktop shows the whole
+  line as before.
 {%- endcomment -%}
 
 {%- if section.settings.text != blank -%}
+  {%- liquid
+    assign announce_parts = section.settings.text | split: '|'
+    assign announce_cycles = false
+    if announce_parts.size > 1
+      assign announce_cycles = true
+    endif
+  -%}
   <div
-    class="announce{% if section.settings.background_image %} announce--image{% endif %}{% if section.settings.background_image == blank and section.settings.background_style == 'brushed_silver' %} announce--silver{% endif %}"
+    id="announce-{{ section.id }}"
+    class="announce{% if announce_cycles %} announce--cycles{% endif %}{% if section.settings.background_image %} announce--image{% endif %}{% if section.settings.background_image == blank and section.settings.background_style == 'brushed_silver' %} announce--silver{% endif %}"
     style="
       --an-bg: {{ section.settings.background }};
       --an-fg: {{ section.settings.text_color }};
@@ -30,15 +42,226 @@
   >
     <div class="drip-container announce__inner">
       {%- if section.settings.link != blank -%}
-        <a class="announce__text announce__text--link" href="{{ section.settings.link }}">
+        <a class="announce__text announce__text--link announce__full" href="{{ section.settings.link }}">
           {{ section.settings.text | escape }}
           {% render 'icon-arrow-right' %}
         </a>
       {%- else -%}
-        <p class="announce__text">{{ section.settings.text | escape }}</p>
+        <p class="announce__text announce__full">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+
+      {%- if announce_cycles -%}
+        {%- comment -%}
+          Mobile only: the messages either side of the | take turns. Letters flip through on a
+          3D wave, a glint crosses the bar, and story-style ticks show the time left.
+        {%- endcomment -%}
+        {%- if section.settings.link != blank -%}
+          <a class="announce__cycle" href="{{ section.settings.link }}" aria-label="{{ section.settings.text | escape }}" data-announce-cycle>
+        {%- else -%}
+          <div class="announce__cycle" aria-hidden="true" data-announce-cycle>
+        {%- endif -%}
+          {%- for part in announce_parts -%}
+            {%- assign part_text = part | strip -%}
+            {%- if part_text != blank -%}
+              <span class="announce__text announce__slide{% if forloop.first %} is-active{% endif %}">{{ part_text | escape }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+          <span class="announce__ticks" aria-hidden="true">
+            {%- for part in announce_parts -%}
+              {%- assign part_text = part | strip -%}
+              {%- if part_text != blank -%}<span class="announce__tick"></span>{%- endif -%}
+            {%- endfor -%}
+          </span>
+        {%- if section.settings.link != blank -%}</a>{%- else -%}</div>{%- endif -%}
       {%- endif -%}
     </div>
   </div>
+
+  {%- if announce_cycles -%}
+    <style>
+      /* Cycling announcement (mobile). Timing is hard-coded: 4.5s per message (also DWELL in
+         the script below), 22ms between letters on the way in. */
+      .announce__cycle { display: none; }
+      @media screen and (max-width: 749px) {
+        .announce--cycles .announce__full {
+          position: absolute !important;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+        .announce--cycles a.announce__full { display: none; }
+        .announce__cycle {
+          display: grid;
+          place-items: center;
+          width: 100%;
+          color: inherit;
+          text-decoration: none;
+        }
+        .announce__slide {
+          grid-area: 1 / 1;
+          display: block;
+          white-space: nowrap;
+        }
+        .announce__word { display: inline-block; }
+        .announce__char {
+          display: inline-block;
+          opacity: 0;
+          transform: perspective(240px) translateY(65%) rotateX(-95deg);
+          transform-origin: 50% 50% -6px;
+          filter: blur(2px);
+          transition:
+            transform 0.6s cubic-bezier(0.2, 1.5, 0.4, 1),
+            opacity 0.3s ease,
+            filter 0.4s ease;
+          transition-delay: calc(140ms + var(--i) * 22ms);
+        }
+        .announce__slide.is-active .announce__char { opacity: 1; transform: none; filter: none; }
+        .announce__slide.is-out .announce__char {
+          opacity: 0;
+          transform: perspective(240px) translateY(-65%) rotateX(95deg);
+          filter: blur(2px);
+          transition-duration: 0.38s, 0.28s, 0.3s;
+          transition-timing-function: cubic-bezier(0.5, 0, 0.75, 0), ease, ease;
+          transition-delay: calc(var(--i) * 12ms);
+        }
+
+        /* A light glint that sweeps across the bar on each change. */
+        .announce--cycles.is-glint::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.9) 50%, transparent 62%) no-repeat;
+          background-size: 260% 100%;
+          animation: announce-glint 1.2s cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
+          pointer-events: none;
+        }
+
+        /* Story-style progress ticks under the text. */
+        .announce__ticks {
+          position: absolute;
+          left: 50%;
+          bottom: 3px;
+          display: flex;
+          gap: 4px;
+          transform: translateX(-50%);
+        }
+        .announce__tick {
+          position: relative;
+          width: 16px;
+          height: 2px;
+          border-radius: 2px;
+          overflow: hidden;
+          background: color-mix(in srgb, currentColor 20%, transparent);
+        }
+        .announce__tick::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: currentColor;
+          transform: scaleX(0);
+          transform-origin: left center;
+        }
+        .announce__tick.is-done::after { transform: none; }
+        .announce__tick.is-active::after { animation: announce-tick 4.5s linear forwards; }
+        .announce__cycle.is-paused .announce__tick.is-active::after { animation-play-state: paused; }
+      }
+      @keyframes announce-glint {
+        from { background-position: 130% 0; opacity: 1; }
+        to { background-position: -30% 0; opacity: 0.6; }
+      }
+      @keyframes announce-tick { to { transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .announce__char,
+        .announce__slide.is-out .announce__char { transform: none; filter: none; transition: opacity 0.4s ease; transition-delay: 0s; }
+        .announce--cycles.is-glint::after { display: none; }
+      }
+    </style>
+    <script>
+      (() => {
+        const bar = document.getElementById('announce-{{ section.id }}');
+        const cycle = bar?.querySelector('[data-announce-cycle]');
+        if (!cycle) return;
+        const DWELL = 4500;
+        const slides = [...cycle.querySelectorAll('.announce__slide')];
+        const ticks = [...cycle.querySelectorAll('.announce__tick')];
+        if (slides.length < 2) return;
+
+        // Split each message into letters (kept inside words so nothing breaks mid-word).
+        slides.forEach((slide) => {
+          const words = slide.textContent.trim().split(/\s+/);
+          let n = 0;
+          slide.textContent = '';
+          words.forEach((w, wi) => {
+            const word = document.createElement('span');
+            word.className = 'announce__word';
+            [...w].forEach((ch) => {
+              const c = document.createElement('span');
+              c.className = 'announce__char';
+              c.textContent = ch;
+              c.style.setProperty('--i', n++);
+              word.append(c);
+            });
+            slide.append(word);
+            if (wi < words.length - 1) slide.append(' ');
+          });
+        });
+
+        const mq = window.matchMedia('(max-width: 749px)');
+        let current = 0;
+        let timer = 0;
+        let outTimer = 0;
+
+        const setTicks = () => {
+          ticks.forEach((t, i) => {
+            t.classList.toggle('is-done', i < current);
+            t.classList.remove('is-active');
+          });
+          void cycle.offsetWidth;
+          ticks[current]?.classList.add('is-active');
+        };
+        const go = () => {
+          const prev = slides[current];
+          current = (current + 1) % slides.length;
+          const next = slides[current];
+          clearTimeout(outTimer);
+          slides.forEach((s) => s.classList.remove('is-out'));
+          prev.classList.remove('is-active');
+          prev.classList.add('is-out');
+          next.classList.add('is-active');
+          outTimer = setTimeout(() => prev.classList.remove('is-out'), 1000);
+          bar.classList.remove('is-glint');
+          void bar.offsetWidth;
+          bar.classList.add('is-glint');
+          setTicks();
+          schedule();
+        };
+        const schedule = () => {
+          clearTimeout(timer);
+          if (mq.matches && !document.hidden) timer = setTimeout(go, DWELL);
+        };
+        const restart = () => {
+          setTicks();
+          schedule();
+        };
+
+        // Hold to pause, like stories.
+        cycle.addEventListener('pointerdown', () => { clearTimeout(timer); cycle.classList.add('is-paused'); });
+        const resume = () => {
+          if (!cycle.classList.contains('is-paused')) return;
+          cycle.classList.remove('is-paused');
+          restart();
+        };
+        cycle.addEventListener('pointerup', resume);
+        cycle.addEventListener('pointercancel', resume);
+        cycle.addEventListener('pointerleave', resume);
+        document.addEventListener('visibilitychange', restart);
+        mq.addEventListener?.('change', restart);
+        restart();
+      })();
+    </script>
+  {%- endif -%}
 {%- endif -%}
 
 {% stylesheet %}
