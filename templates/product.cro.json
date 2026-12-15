@@ -32,7 +32,7 @@
         "spec_pill": "Advanced Seam | 48 Hole | Ultra Performance",
         "preorders_open": true,
         "preorder_closed_message": "Preorders Opening Soon",
-        "show_dynamic_checkout": false,
+        "show_dynamic_checkout": true,
         "assurance_text": "Secure checkout",
         "description_accordion": false,
         "description_heading": "Description",
