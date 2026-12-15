@@ -277,6 +277,7 @@
     inert
   >
     <div class="cro-dock__shell">
+      <span class="cro-dock__note"><i class="cro-dock__ship-check" aria-hidden="true"></i><span data-dock-ship></span></span>
       <div class="cro-dock__product">
         <div class="cro-dock__thumb">
           {%- if dock_media != blank -%}
@@ -419,11 +420,10 @@
       const dockQty = dock.querySelector('[data-dock-qty]');
       const totalEl = dock.querySelector('[data-dock-total]');
       const eachEl = dock.querySelector('[data-dock-each]');
-      const shipEl = dock.querySelector('[data-dock-ship]');
+      const shipEls = dock.querySelectorAll('[data-dock-ship]');
       const meter = dock.querySelector('[data-dock-meter]');
       const thumb = dock.querySelector('.cro-dock__thumb');
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const mobile = window.matchMedia('(max-width: 749px)');
 
       const fmt = new Intl.NumberFormat(dock.dataset.locale || undefined, { style: 'currency', currency: dock.dataset.currency || 'USD' });
       const money = (cents) => fmt.format(cents / 100);
@@ -464,7 +464,8 @@
         if (freeShip) {
           const remaining = freeShip - (cartTotal + total);
           const unlocked = remaining <= 0;
-          shipEl.textContent = unlocked ? 'Free shipping unlocked' : `${fmtWhole.format(Math.ceil(remaining / 100))} to free shipping`;
+          const shipText = unlocked ? 'Free shipping unlocked' : `Spend ${fmtWhole.format(Math.ceil(remaining / 100))} more for free shipping`;
+          shipEls.forEach((el) => { el.textContent = shipText; });
           meter.style.transform = `scaleX(${Math.min(1, (cartTotal + total) / freeShip)})`;
           dock.classList.toggle('is-unlocked', unlocked);
         }
@@ -498,31 +499,34 @@
         render();
       });
 
-      // Show the dock once the hero's buy row has scrolled up out of view.
-      let ticker = 0;
-      const setTicker = (on) => {
-        clearInterval(ticker);
-        if (!on || !mobile.matches || !pack || !freeShip) {
-          dock.classList.remove('is-ticked');
-          return;
-        }
-        ticker = setInterval(() => dock.classList.toggle('is-ticked'), 3200);
-      };
+      // Show the dock early: after 30% of the scroll it takes for the hero's buy row to leave
+      // the top of the screen (SHOW_AT = 0.3, i.e. 70% sooner than waiting for it to go).
+      const SHOW_AT = 0.3;
       const setVisible = (on) => {
+        if (dock.classList.contains('is-visible') === on) return;
         dock.classList.toggle('is-visible', on);
         dock.toggleAttribute('inert', !on);
         dock.setAttribute('aria-hidden', String(!on));
-        document.body.classList.toggle('cro-dock-open', on);
-        setTicker(on);
       };
       // …and tuck it away again when the footer arrives, so it never covers footer links.
       let pastBuy = false;
       let atFooter = false;
       const update = () => setVisible(pastBuy && !atFooter);
-      new IntersectionObserver(([entry]) => {
-        pastBuy = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      let ticking = false;
+      const checkScroll = () => {
+        ticking = false;
+        const buyBottom = buyrow.getBoundingClientRect().bottom + window.scrollY;
+        pastBuy = window.scrollY > buyBottom * SHOW_AT;
         update();
-      }).observe(buyrow);
+      };
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(checkScroll);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      checkScroll();
       const footer = document.querySelector('.shopify-section-group-footer-group') || document.querySelector('footer');
       if (footer) {
         new IntersectionObserver(([entry]) => {
@@ -530,7 +534,6 @@
           update();
         }).observe(footer);
       }
-      mobile.addEventListener?.('change', () => setTicker(dock.classList.contains('is-visible')));
 
       // Add to cart: mirror the hero button's loading state, celebrate on success.
       let pending = false;
@@ -1043,7 +1046,8 @@
   .cro-dock__total.is-bump { animation: cro-dock-bump 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
   .cro-dock__ticker { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; color: #a8a5a7; white-space: nowrap; }
   .cro-dock__each:empty { display: none; }
-  .cro-dock__ship { display: inline-flex; align-items: center; gap: 6px; transition: color 0.3s; }
+  .cro-dock__ship, .cro-dock__note { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-style: italic; font-weight: 400; color: #8f8c8e; transition: color 0.3s; }
+  .cro-dock__note { display: none; }
   .cro-dock__each:not(:empty) + .cro-dock__ship { padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
   .cro-dock__ship-check {
     display: none;
@@ -1054,7 +1058,7 @@
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
-  .cro-dock.is-unlocked .cro-dock__ship { color: var(--ma-accent); }
+  .cro-dock.is-unlocked :is(.cro-dock__ship, .cro-dock__note) { color: var(--ma-accent); font-weight: 600; }
   .cro-dock.is-unlocked .cro-dock__ship-check { display: inline-block; }
 
   .cro-dock__qty {
@@ -1236,20 +1240,11 @@
     .cro-dock__thumb { flex-basis: 42px; height: 42px; }
     .cro-dock__info { flex: 1 1 auto; min-width: 0; align-items: flex-start; text-align: left; gap: 1px; }
     .cro-dock__total { font-size: 18px; transform-origin: left center; }
-    /* One line that flips between price per ball and the free-shipping nudge. */
-    .cro-dock__ticker { position: relative; display: block; width: 100%; height: 15px; overflow: hidden; font-size: 11.5px; }
-    .cro-dock__ticker > span {
-      position: absolute;
-      left: 0;
-      top: 0;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.3s;
-    }
-    .cro-dock__each:not(:empty) + .cro-dock__ship { padding-left: 0; border-left: 0; transform: translateY(100%); opacity: 0; }
-    .cro-dock.is-ticked .cro-dock__each { transform: translateY(-100%); opacity: 0; }
-    .cro-dock.is-ticked .cro-dock__ship { transform: none; opacity: 1; }
+    .cro-dock__ticker { font-size: 11.5px; }
+    .cro-dock__ticker .cro-dock__ship { display: none; }
+    /* Free-shipping nudge gets its own slim line across the top of the card. */
+    .cro-dock__shell { flex-wrap: wrap; row-gap: 4px; padding-top: 6px; }
+    .cro-dock__note { display: flex; justify-content: center; flex: 0 0 100%; order: -1; font-size: 11px; line-height: 1.3; }
     .cro-dock__qty { height: 40px; padding: 0 3px; }
     .cro-dock__qty button { width: 30px; height: 30px; font-size: 18px; }
     .cro-dock__qty input { width: 26px; font-size: 16px; }
