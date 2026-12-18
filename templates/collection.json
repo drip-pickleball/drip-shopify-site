@@ -41,7 +41,7 @@
       "name": "DRIP CTA banner",
       "settings": {
         "fallback_image_name": "photoshoot-1.jpg",
-        "image": "shopify://shop_images/52735112347965-photoshoot-1.jpg",
+        "image": "shopify://shop_images/drip-balls-on-court.jpg",
         "scrim_opacity": 0,
         "min_height": 352,
         "eyebrow": "",
