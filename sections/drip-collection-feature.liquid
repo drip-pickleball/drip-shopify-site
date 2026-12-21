@@ -40,7 +40,7 @@
   }
 {%- endstyle -%}
 
-{%- if feature != blank and feature.products_count > 0 -%}
+{%- if feature != blank and feature.products_count > 0 and feature.id != collection.id -%}
   <section class="drip-cgrid drip-cfeature">
     <div class="drip-container drip-cbanner__inner drip-cfeature__head">
       {%- if section.settings.eyebrow != blank -%}
