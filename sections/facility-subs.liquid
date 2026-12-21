@@ -347,7 +347,15 @@
                                     <li class="fsub-pack">
                                       {% render 'svg-icons', icon: 'check-circle', class: 'fsub-pack__icon' %}
                                       <span>{{ item_text | escape }}</span>
-                                    </li>
+                                      {%- comment -%} View-product button, under the frame (outside the card). {%- endcomment -%}
+              {%- if block.settings.cta_label != blank -%}
+                <p class="fsub-plan__cta">
+                  <a class="btn btn-outline btn-full" href="{{ block.settings.cta_link | default: '#' }}">
+                    {{ block.settings.cta_label | escape }}
+                  </a>
+                </p>
+              {%- endif -%}
+            </li>
                                   {%- endif -%}
                                 {%- endfor -%}
                               </ul>
@@ -399,13 +407,6 @@
                     </div>
                   {%- endif -%}
 
-                  {%- if block.settings.cta_label != blank -%}
-                    <p class="fsub-plan__cta">
-                      <a class="btn btn-outline btn-full" href="{{ block.settings.cta_link | default: '#' }}">
-                        {{ block.settings.cta_label | escape }}
-                      </a>
-                    </p>
-                  {%- endif -%}
                 </div>
               </div>
             </li>
@@ -1120,8 +1121,19 @@
     font-weight: var(--weight-display);
   }
 
+  /* Card + View button stack in the column: the frame fills the spare height
+     (so cards stay equal) and the button sits under it, inside the column. */
+  .fsub-plan {
+    display: flex;
+    flex-direction: column;
+  }
+  .fsub-plan > .fsub-plan__frame {
+    flex: 1 1 auto;
+    height: auto;
+  }
+
   .fsub-plan__cta {
-    margin: 0;
+    margin: 16px 0 0;
   }
 
   /* ======================================================================
