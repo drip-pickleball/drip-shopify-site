@@ -47,9 +47,7 @@
           the same values, so a handle is edited in one place and every
           surface that shows it follows.
 
-          Icons are Dawn's own `assets/icon-*.svg`, inlined with
-          `inline_asset_content`. Note `icon-twitter.svg` is already the X
-          glyph, not the bird — same file Mint is serving.
+          Icons: snippets/drip-social-icon.liquid (Mint Sport glyphs).
         {%- endcomment -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'social' -%}
@@ -71,35 +69,35 @@
                 {%- if block.settings.show_instagram and settings.social_instagram_link != blank -%}
                   <li>
                     <a class="drip-footer__social-badge" href="{{ settings.social_instagram_link }}" aria-label="Instagram" rel="me noopener" target="_blank">
-                      {{- 'icon-instagram.svg' | inline_asset_content -}}
+                      {%- render 'drip-social-icon', icon: 'instagram' -%}
                     </a>
                   </li>
                 {%- endif -%}
                 {%- if block.settings.show_facebook and settings.social_facebook_link != blank -%}
                   <li>
                     <a class="drip-footer__social-badge" href="{{ settings.social_facebook_link }}" aria-label="Facebook" rel="me noopener" target="_blank">
-                      {{- 'icon-facebook.svg' | inline_asset_content -}}
+                      {%- render 'drip-social-icon', icon: 'facebook' -%}
                     </a>
                   </li>
                 {%- endif -%}
                 {%- if block.settings.show_tiktok and settings.social_tiktok_link != blank -%}
                   <li>
                     <a class="drip-footer__social-badge" href="{{ settings.social_tiktok_link }}" aria-label="TikTok" rel="me noopener" target="_blank">
-                      {{- 'icon-tiktok.svg' | inline_asset_content -}}
+                      {%- render 'drip-social-icon', icon: 'tiktok' -%}
                     </a>
                   </li>
                 {%- endif -%}
                 {%- if block.settings.show_x and settings.social_twitter_link != blank -%}
                   <li>
                     <a class="drip-footer__social-badge" href="{{ settings.social_twitter_link }}" aria-label="X" rel="me noopener" target="_blank">
-                      {{- 'icon-twitter.svg' | inline_asset_content -}}
+                      {%- render 'drip-social-icon', icon: 'x' -%}
                     </a>
                   </li>
                 {%- endif -%}
                 {%- if block.settings.show_youtube and settings.social_youtube_link != blank -%}
                   <li>
                     <a class="drip-footer__social-badge" href="{{ settings.social_youtube_link }}" aria-label="YouTube" rel="me noopener" target="_blank">
-                      {{- 'icon-youtube.svg' | inline_asset_content -}}
+                      {%- render 'drip-social-icon', icon: 'youtube' -%}
                     </a>
                   </li>
                 {%- endif -%}
