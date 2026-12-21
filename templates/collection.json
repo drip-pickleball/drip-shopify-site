@@ -54,7 +54,7 @@
     "facility_subscriptions": {
       "type": "drip-collection-feature",
       "settings": {
-        "eyebrow": "Club & Facilities",
+        "eyebrow": "",
         "heading": "Facility Subscriptions",
         "body": "<p>Stock your courts and your pro shop in one delivery, every 1, 2 or 3 months.</p>",
         "collection": "facility-subscriptions",

@@ -263,3 +263,36 @@
   background: #ffffff !important; /* beats Appstle .WIDGET_TYPE_7 .appstle_select option, which uses the dark theme bg */
   color: #0b090c !important;
 }
+
+/* Appstle widget colours on the dark PDP (DRIP green accents).
+   - "PURCHASE OPTIONS" title was black on black: green, hairlines dimmed.
+   - Option cards: green border on hover / when selected, white card stays.
+   - "Most popular" strip: green with dark text instead of black.
+   - "Subscription detail" link: light grey so it reads on the dark page. */
+.appstle_sub_widget .appstle_widget_title {
+  color: #bad60b !important;
+}
+.appstle_sub_widget .appstle_widget_title::before,
+.appstle_sub_widget .appstle_widget_title::after {
+  background-color: rgba(255, 255, 255, 0.25) !important;
+}
+.appstle_sub_widget .appstle_subscription_wrapper_option {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.appstle_sub_widget .appstle_subscription_wrapper_option:hover,
+.appstle_sub_widget .appstle_subscription_wrapper_option.appstle-active-option {
+  border-color: #bad60b !important;
+  box-shadow: 0 0 0 1px #bad60b !important;
+}
+.appstle_sub_widget .appstle_subscription_wrapper_option:hover {
+  background-color: #ffffff !important;
+}
+.appstle_sub_widget .appstle_subscription_wrapper_option::before {
+  background-color: #bad60b !important;
+  color: #0b090c !important;
+}
+.appstle_sub_widget .appstle_tooltip_title,
+.appstle_sub_widget .appstle-tootltip-parent svg {
+  color: #cfcccd !important;
+  fill: currentColor;
+}

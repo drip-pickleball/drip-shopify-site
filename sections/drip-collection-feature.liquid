@@ -21,10 +21,16 @@
   }
   #shopify-section-{{ section.id }} .drip-cfeature__head {
     margin-bottom: var(--space-lg);
+    align-items: center;
+    text-align: center;
+  }
+  #shopify-section-{{ section.id }} .drip-cfeature__head .drip-cbanner__title {
+    color: var(--brand-accent);
+    text-transform: uppercase;
   }
   #shopify-section-{{ section.id }} .drip-cfeature__body {
     max-width: 60ch;
-    margin: var(--space-sm) 0 0;
+    margin: var(--space-sm) auto 0;
   }
   @media screen and (min-width: 750px) {
     #shopify-section-{{ section.id }} .drip-cfeature {
