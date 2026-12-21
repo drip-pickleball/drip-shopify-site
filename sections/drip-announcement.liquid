@@ -41,6 +41,8 @@
     "
   >
     <div class="drip-container announce__inner">
+      {%- comment -%} Top-left Contact link, as on Mint (snippets/announcement-corner-links). Desktop only. {%- endcomment -%}
+      <a class="announce__corner" href="{{ pages.contact.url | default: '/pages/contact' }}">Contact Us</a>
       {%- if section.settings.link != blank -%}
         <a class="announce__text announce__text--link announce__full" href="{{ section.settings.link }}">
           {{ section.settings.text | escape }}
@@ -396,6 +398,27 @@
   .announce__text--link:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-offset);
+  }
+  /* Contact link, top left (Mint parity). Hidden below 1100px so it never
+     collides with the centred message. */
+  .announce__inner { position: relative; }
+  .announce__corner {
+    display: none;
+  }
+  @media screen and (min-width: 1100px) {
+    .announce__corner {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: block;
+      color: var(--an-fg);
+      font-size: 12px;
+      line-height: normal;
+      text-decoration: none;
+      text-underline-offset: 2px;
+    }
+    .announce__corner:hover { text-decoration: underline; }
   }
 {% endstylesheet %}
 
