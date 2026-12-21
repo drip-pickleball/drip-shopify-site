@@ -255,3 +255,11 @@
   --btn-height: 52px;
   --btn-pad-x: 36px;
 }
+
+/* Appstle subscription widget: the frequency dropdown's native option list
+   inherited the theme's near-black background while Appstle sets black text,
+   so the options were unreadable. Light list, dark text. */
+.appstle_select option {
+  background-color: #ffffff;
+  color: #0b090c;
+}
