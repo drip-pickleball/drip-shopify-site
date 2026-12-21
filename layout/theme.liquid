@@ -579,5 +579,30 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+    {%- comment -%}
+      Appstle frequency dropdown order. Appstle sorts subscription options by
+      price on the product page; ours are all the same price, so they fall back
+      to creation order (3, 1, 2 months). This re-sorts each Appstle select by
+      its month count (1, 2, 3), keeping the current selection. Only touches a
+      select whose options are all "month" frequencies.
+    {%- endcomment -%}
+    <script>
+      (function () {
+        function months(t) { var m = t.match(/(\d+)/); return m ? +m[1] : 1; }
+        function sortAll() {
+          document.querySelectorAll('select.appstle_select').forEach(function (s) {
+            var opts = Array.prototype.slice.call(s.options);
+            if (!opts.length || !opts.every(function (o) { return /month/i.test(o.text); })) return;
+            var sorted = opts.slice().sort(function (a, b) { return months(a.text) - months(b.text); });
+            if (sorted.every(function (o, i) { return o === opts[i]; })) return;
+            var v = s.value;
+            sorted.forEach(function (o) { s.appendChild(o); });
+            s.value = v;
+          });
+        }
+        new MutationObserver(sortAll).observe(document.documentElement, { childList: true, subtree: true });
+        document.addEventListener('DOMContentLoaded', sortAll);
+      })();
+    </script>
   </body>
 </html>
