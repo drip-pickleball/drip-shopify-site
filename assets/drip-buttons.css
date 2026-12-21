@@ -260,6 +260,6 @@
    inherited the theme's near-black background while Appstle sets black text,
    so the options were unreadable. Light list, dark text. */
 .appstle_select option {
-  background-color: #ffffff;
-  color: #0b090c;
+  background: #ffffff !important; /* beats Appstle .WIDGET_TYPE_7 .appstle_select option, which uses the dark theme bg */
+  color: #0b090c !important;
 }
