@@ -50,11 +50,22 @@
         "cta_label": "",
         "cta_link": ""
       }
+    },
+    "facility_subscriptions": {
+      "type": "drip-collection-feature",
+      "settings": {
+        "eyebrow": "Club & Facilities",
+        "heading": "Facility Subscriptions",
+        "body": "<p>Stock your courts and your pro shop in one delivery, every 1, 2 or 3 months.</p>",
+        "collection": "facility-subscriptions",
+        "cta_label": "Shop now"
+      }
     }
   },
   "order": [
     "drip_cta_banner_mpiWJK",
     "banner",
-    "product-grid"
+    "product-grid",
+    "facility_subscriptions"
   ]
 }
