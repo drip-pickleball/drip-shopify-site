@@ -153,9 +153,29 @@
     color: var(--color-text-muted);
   }
 
+  /* The app gives the form's title and its description the same class. The
+     description is the second one: body copy, not another heading. */
+  .massy-registration-form-wrapper .massy-form-header:has(+ .massy-form-header) {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .massy-registration-form-wrapper .massy-form-header + .massy-form-header {
+    width: 100%;
+  }
+
+  .massy-registration-form-wrapper .massy-form-header + .massy-form-header .massy-text {
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-weight: 400;
+    text-transform: none;
+  }
+
   /* --- labels ------------------------------------------------------------- */
 
-  .massy-registration-form-wrapper .massy-input-label {
+  .massy-registration-form-wrapper .massy-registration-form .massy-input-form .massy-input-label {
     margin-bottom: var(--space-2xs);
     color: var(--color-text);
     font-size: var(--text-xs);
@@ -169,9 +189,13 @@
     color: var(--brand-accent);
   }
 
-  /* --- fields ------------------------------------------------------------- */
+  /* --- fields -------------------------------------------------------------
 
-  .massy-registration-form-wrapper :where(input, select, textarea) {
+     The long selector is deliberate: the app paints labels with the form's own
+     text colour (#303030, unreadable on this card) and rounds the inputs, and
+     shorter selectors lose to it. */
+
+  .massy-registration-form-wrapper .massy-registration-form .massy-input-form :is(input:not([type=radio]):not([type=checkbox]), select, textarea) {
     width: 100%;
     height: auto;
     min-height: 4.4rem;
@@ -187,19 +211,24 @@
       background-color var(--motion-fast) var(--ease-out);
   }
 
-  .massy-registration-form-wrapper :where(input, select, textarea)::placeholder {
+  /* Placeholder colour is !important in the app, so set the variable it reads. */
+  .massy-registration-form-wrapper .massy-registration-form .massy-input-form {
+    --massy-text-color-subdued: var(--color-text-faint);
+  }
+
+  .massy-registration-form-wrapper .massy-registration-form .massy-input-form :is(input:not([type=radio]):not([type=checkbox]), select, textarea)::placeholder {
     color: var(--color-text-faint);
     opacity: 1;
   }
 
-  .massy-registration-form-wrapper :where(input, select, textarea):hover {
+  .massy-registration-form-wrapper .massy-registration-form .massy-input-form :is(input:not([type=radio]):not([type=checkbox]), select, textarea):hover {
     border-color: var(--brand-accent-dim);
   }
 
   /* :focus as well as :focus-visible — a text field deserves a visible ring
      from a mouse click too, not only from the keyboard. */
-  .massy-registration-form-wrapper :where(input, select, textarea):focus,
-  .massy-registration-form-wrapper :where(input, select, textarea):focus-visible {
+  .massy-registration-form-wrapper .massy-registration-form .massy-input-form :is(input:not([type=radio]):not([type=checkbox]), select, textarea):focus,
+  .massy-registration-form-wrapper .massy-registration-form .massy-input-form :is(input:not([type=radio]):not([type=checkbox]), select, textarea):focus-visible {
     border-color: var(--brand-accent);
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-offset);
