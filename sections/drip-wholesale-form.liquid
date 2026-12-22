@@ -53,7 +53,7 @@
       {%- endif -%}
     </div>
   {%- endif -%}
-  <div id="wholesale-application" class="wsale__anchor"></div>
+  <span id="wholesale-application" class="wsale__anchor"></span>
 </section>
 
 {% stylesheet %}
@@ -88,6 +88,7 @@
   /* Jump target for the "Apply for wholesale" button. A fixed id, because
      Shopify's own section ids carry a template number that can change. */
   .wsale__anchor {
+    display: block;
     scroll-margin-top: 12rem;
   }
 
